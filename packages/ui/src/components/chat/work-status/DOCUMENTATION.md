@@ -212,6 +212,42 @@ yields once the panel is released wider than it fits beside.
 
 The overlay form stays inside the chat column in `ChatContainer`.
 
+### At the window edge
+
+`workStatusPanelSide` (Settings → General → Panels, profile scope, web and
+desktop) picks where the inline column sits. `beside-panel`, the default, is
+the placement above: inside the chat frame, so an open right zone sits after
+it. With `edge`, `MainLayout` mounts the host after the right zone instead
+(`setWorkStatusEdgeHost`), so the order along the line is chat, right zone,
+Work status, and the column reaches the full height beside the bottom zone.
+At the edge the column is a card of its own, with the panel card's ring, corners
+and gutters, and the `work-status` theme part moves onto that card so a theme
+fill does not paint the gutter. The footprint stays `WORK_STATUS_COLUMN_WIDTH`,
+so the room tests, the width pin and the right zone's drag limit are the same in
+both placements; only the order differs. With the rail docked on the right, the
+card sits at the content area's edge beside the rail. A detached context panel
+leaves no right zone here, so the frame keeps the column whatever the setting.
+VS Code (`VSCodeLayout`, inline beside the chat or overlay) and the phone (no
+card) do not read the setting.
+
+`rightSlot` records which host the panel renders into (`workStatusAtEdge`).
+Switching the setting moves the portal and remounts the panel; its expanded
+sections and scroll offset are in the persisted store and survive. A switch
+detaches one host ref and attaches the other in the same commit, so a detach
+clears the host only while it is the current one; otherwise the order of the
+two calls could leave the panel without a host. The edge card is 8px narrower
+than the column: 2px after the right zone's own 6px gutter, so the gap between
+the two cards matches the gap before the zone, and 6px before the window edge
+or rail.
+
+### Why the edge host is chosen by the setting and not by whether the panel is open
+
+With the right zone closed both placements look alike, so moving the column
+only while the zone is open was weighed. It would remount the card on every
+open and close and jump it across the zone mid-animation. A fixed host keeps
+the column still while the zone slides in between, as the zone's own width
+animation already does in the default placement.
+
 ### Why the header carries context, Open In and the project action
 
 The card yields whenever a rail panel needs its room. The header shows context
@@ -228,7 +264,8 @@ header, which already shows their names in the buttons' tooltips.
 A pinned card that floats over the transcript while a side panel is open was
 weighed against it. Floating covers the transcript it reports on and needs an
 opaque surface over moving text plus a rule for narrow windows. Docking uses
-room the window already has and adds no setting: where the room is missing,
+room the window already has and needs no rule of its own for narrow windows,
+on either side of the panel: where the room is missing,
 the card yields exactly as it did before, and the header still offers the
 overlay.
 

@@ -464,6 +464,13 @@
     "workStatusPanelEnabled": {
       "scope": "profile"
     },
+    "workStatusPanelSide": {
+      "scope": "profile",
+      "surfaces": [
+        "web",
+        "desktop"
+      ]
+    },
     "workStatusHiddenSections": {
       "scope": "profile"
     },

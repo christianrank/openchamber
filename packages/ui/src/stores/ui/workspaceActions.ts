@@ -38,6 +38,7 @@ export const createWorkspaceActions: UIStoreSlice<
   | 'setMessageQueueExpanded'
   | 'setWorkStatusScrollTop'
   | 'setWorkStatusPanelEnabled'
+  | 'setWorkStatusPanelSide'
   | 'setWorkStatusPanelVisible'
   | 'setWorkStatusPanelFits'
   | 'setWorkStatusOverlayOpen'
@@ -307,6 +308,10 @@ export const createWorkspaceActions: UIStoreSlice<
 
   setWorkStatusPanelEnabled: (enabled) => {
     set({ workStatusPanelEnabled: enabled });
+  },
+
+  setWorkStatusPanelSide: (side) => {
+    set({ workStatusPanelSide: side === 'edge' ? 'edge' : 'beside-panel' });
   },
 
   setWorkStatusPanelVisible: (visible) => {

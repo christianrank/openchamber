@@ -7,7 +7,7 @@ import { ScrollShadow, ScrollShadowBands } from '@/components/ui/ScrollShadow';
 import { Button } from '@/components/ui/button';
 import { useUIStore } from '@/stores/useUIStore';
 import { WORK_STATUS_COLUMN_WIDTH, WORK_STATUS_PANEL_WIDTH } from './useWorkStatusVisibility';
-import { setWorkStatusColumn } from '@/components/layout/rightSlot';
+import { setWorkStatusColumn, useRightSlotStore } from '@/components/layout/rightSlot';
 import { LAYOUT_ANIMATION_EASING } from '@/lib/layoutAnimation';
 import { panelSpringDuration } from '@/lib/motion/panelSpring';
 import { springCss } from '@/lib/motion/springs';
@@ -32,6 +32,8 @@ type Props = {
 
 const PANEL_TRANSITION_EASING = LAYOUT_ANIMATION_EASING;
 const WORK_STATUS_SPRING = springCss({ duration: panelSpringDuration(WORK_STATUS_COLUMN_WIDTH), bounce: 0 });
+
+const WORK_STATUS_EDGE_CARD_WIDTH = WORK_STATUS_COLUMN_WIDTH - 8;
 
 export const WorkStatusPanel: React.FC<Props> = ({ sessionId, directory, visible, reserved = false, besidePanel = false, repositoryEnabled = true, overlay = false }) => {
   const { t, direction } = useI18n();
@@ -67,6 +69,8 @@ export const WorkStatusPanel: React.FC<Props> = ({ sessionId, directory, visible
     const timer = window.setTimeout(() => setContentMounted(false), panelTransitionMs);
     return () => window.clearTimeout(timer);
   }, [panelTransitionMs, visible]);
+
+  const atEdge = useRightSlotStore((state) => state.workStatusAtEdge) && !overlay;
 
   const empty = contentMounted && renderedSections === 0 && !allSectionsHidden;
   const wantsColumn = !overlay && reserved && !empty;
@@ -125,7 +129,7 @@ export const WorkStatusPanel: React.FC<Props> = ({ sessionId, directory, visible
   return (
     <aside
       ref={overlayRef}
-      data-theme-part="work-status"
+      data-theme-part={atEdge ? undefined : 'work-status'}
       aria-label={t('chat.workStatus.ariaLabel')}
       aria-hidden={!interactive}
       inert={!interactive}
@@ -133,7 +137,8 @@ export const WorkStatusPanel: React.FC<Props> = ({ sessionId, directory, visible
         'relative flex shrink-0 flex-col overflow-hidden',
         overlay
           ? 'oc-panel-edge absolute inset-e-3 top-3 z-30 max-h-[calc(100%-1.5rem)] rounded-xl'
-          : 'oc-status-column min-h-0 self-stretch bg-background transition-[width,opacity]',
+          : 'oc-status-column min-h-0 self-stretch transition-[width,opacity]',
+        !overlay && !atEdge && 'bg-background',
         'motion-reduce:transition-none',
       )}
       data-edge-hidden={overlay && !interactive ? '' : undefined}
@@ -153,13 +158,19 @@ export const WorkStatusPanel: React.FC<Props> = ({ sessionId, directory, visible
     >
       <DockedPanelSurfaceContext.Provider value={!overlay}>
       <div
-        className={cn('relative flex min-h-0 flex-1 flex-col', overlay ? 'oc-glass-panel rounded-[inherit]' : 'border-s border-edge-muted')}
+        data-theme-part={atEdge ? 'work-status' : undefined}
+        className={cn(
+          'relative flex min-h-0 flex-col',
+          overlay ? 'oc-glass-panel flex-1 rounded-[inherit]'
+            : atEdge ? 'oc-panel-edge oc-workspace-panel mb-2 ms-0.5 me-1.5 h-[calc(100%-0.5rem)] overflow-hidden bg-background'
+              : 'flex-1 border-s border-edge-muted',
+        )}
         style={overlay ? {
           opacity: interactive ? 1 : 0,
           transitionProperty: 'opacity',
           transitionDuration: `${panelTransitionMs}ms`,
           transitionTimingFunction: PANEL_TRANSITION_EASING,
-        } : { width: WORK_STATUS_COLUMN_WIDTH }}
+        } : { width: atEdge ? WORK_STATUS_EDGE_CARD_WIDTH : WORK_STATUS_COLUMN_WIDTH }}
       >
       <Tooltip>
         <TooltipTrigger asChild>

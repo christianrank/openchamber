@@ -43,7 +43,7 @@ import { cn } from '@/lib/utils';
 import { useOnDemandComponent } from '@/hooks/useOnDemandComponent';
 import { usePaletteShortcuts } from '@/hooks/usePaletteShortcuts';
 import { useSessionListSync } from '@/components/session/sidebar/list/useSessionListSync';
-import { setChatCovered, setWorkStatusHost } from './rightSlot';
+import { setChatCovered, setWorkStatusEdgeHost, setWorkStatusHost } from './rightSlot';
 
 import { ChatView } from '@/components/views/ChatView';
 import { DiagnosticDialogAvailableContext } from '@/lib/diagnostics/dialog-availability';
@@ -138,6 +138,7 @@ export const MainLayout: React.FC = () => {
     React.useEffect(() => followZonePlacementOfOtherWindows(), []);
     useContextWindowOwner();
     const contextPanelDetached = useContextWindowStore((state) => state.detached);
+    const workStatusAtEdge = useUIStore((state) => state.workStatusPanelSide === 'edge') && !contextPanelDetached;
     const railAtBottom = useUIStore((state) => railDockOf(state.contextSurfaceZones) === 'bottom');
     const isSurfacePageOpen = isScheduledTasksPageOpen || isArchivePageOpen || isIntegrationsCatalogOpen || isUsageStatsPageOpen || isSourceBoardOpen || isOverviewOpen || Boolean(worktreesPageProjectId) || isSpacesPageOpen || isRunOverviewOpen || Boolean(guestPage);
     const mainRef = React.useRef<HTMLElement | null>(null);
@@ -236,11 +237,12 @@ export const MainLayout: React.FC = () => {
                                                     }} /></ErrorBoundary>
                                             </div>}
                                         </main>
-                                        <div ref={setWorkStatusHost} className={isSurfacePageOpen ? 'hidden' : 'oc-status-host contents'} />
+                                        {workStatusAtEdge ? null : <div ref={setWorkStatusHost} className={isSurfacePageOpen ? 'hidden' : 'oc-status-host contents'} />}
                                         </div>
                                         {contextPanelDetached ? null : <ContextPanel zone="bottom" />}
                                         </div>
                                         <ContextPanel zone="right" />
+                                        {workStatusAtEdge ? <div ref={setWorkStatusEdgeHost} className={isSurfacePageOpen ? 'hidden' : 'oc-status-host contents'} /> : null}
                                         {contextPanelDetached ? null : (
                                             <>
                                                 <ContextSurfacePanes />

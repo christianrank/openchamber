@@ -47,6 +47,8 @@ export type ImageExportTarget = 'file' | 'clipboard' | 'both';
 
 export type ChatWidth = 'default' | 'wider' | 'full';
 
+export type WorkStatusPanelSide = 'beside-panel' | 'edge';
+
 export type SessionGoalChecker = 'classifier' | 'small-model';
 import type { SessionGoalAuditTimeout } from '@/lib/sessionGoalTurnLimit';
 
@@ -145,6 +147,7 @@ export interface UIStore {
   messageQueueExpanded: boolean;
   workStatusScrollTop: number;
   workStatusPanelEnabled: boolean;
+  workStatusPanelSide: WorkStatusPanelSide;
   workStatusPanelVisible: boolean;
   workStatusPanelFits: boolean;
   workStatusOverlayOpen: boolean;
@@ -429,6 +432,7 @@ export interface UIStore {
   setMessageQueueExpanded: (expanded: boolean) => void;
   setWorkStatusScrollTop: (scrollTop: number) => void;
   setWorkStatusPanelEnabled: (enabled: boolean) => void;
+  setWorkStatusPanelSide: (side: WorkStatusPanelSide) => void;
   setWorkStatusPanelVisible: (visible: boolean) => void;
   setWorkStatusPanelFits: (fits: boolean) => void;
   setWorkStatusOverlayOpen: (open: boolean) => void;
