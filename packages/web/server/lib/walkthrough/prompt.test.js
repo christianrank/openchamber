@@ -45,3 +45,10 @@ describe('previous walkthrough JSON', () => {
     }
   });
 });
+
+it('tells the model that both ends of a commit range are included', () => {
+  const [from, to] = ['a'.repeat(40), 'b'.repeat(40)];
+  const { prompt } = buildPrompt({ ...input, source: { kind: 'range', from, to } });
+  expect(prompt).toContain(`from commit ${from} through commit ${to}, both included`);
+  expect(prompt).not.toContain('Pull request');
+});

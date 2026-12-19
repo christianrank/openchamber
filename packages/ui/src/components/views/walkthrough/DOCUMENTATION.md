@@ -38,6 +38,13 @@ published pull request snapshots, comment origins and shared diff search.
   and model. Changing either requires a new read. An unselected subject loads
   nothing, and a new generated result clears visited stops because it defines
   a new reading path.
+- A commit range loads and generates nothing until the reader picks its first
+  commit. The last one defaults to the newest commit and is stored together with
+  the first, so a later commit never moves a chosen range. The first picker lists
+  only commits the last one contains, as far as the loaded history reaches; a new
+  last commit that no longer contains the first clears it and asks again.
+- While a source still has to be chosen, the panel shows no progress, Stop or
+  error of the source it fell back to.
 - Model and language mismatch banners require a settled read. An in-flight read
   still shows the previous answer, and an absent language on an older result
   provides no evidence of a mismatch.
@@ -209,6 +216,15 @@ and importance pills match their height so optional emphasis cannot enlarge rows
 The group makes Everything refer to uncommitted work, preventing confusion with
 all branch changes. Branch scope remains available before a base is chosen so
 the reader can choose one there.
+
+### Why a commit range keeps its own choice and not the selected commit
+
+Changes and Commit mode share one selected commit. Range mode reads the same
+history (`useCommitHistory`) without that default, so opening it cannot change
+what the other views show. The store keeps whole log entries, since an amended
+last commit has left the history and only its own entry still names its parents.
+Changes has no range comparison, so a comment on a range names both commits to
+the agent and offers no way back to the diff.
 
 ### Why scope headings use muted labels and not item styling
 

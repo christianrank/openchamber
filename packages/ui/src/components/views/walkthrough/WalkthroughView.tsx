@@ -56,6 +56,8 @@ import {
   WalkthroughStepMenu,
 } from './WalkthroughControls';
 import { MENU_GROUP_LABEL_CLASS, openWalkthroughGuide } from './walkthroughAction';
+import { useWalkthroughCommitRange } from './useWalkthroughCommitRange';
+import { WalkthroughRangePickers } from './WalkthroughRangePickers';
 import { useWalkthroughReview } from './useWalkthroughReview';
 import { WALKTHROUGH_HEADER_FIT, WALKTHROUGH_HEADER_PICKER_ATTRIBUTE } from './walkthroughHeaderFit';
 import { useWalkthroughReviewedFiles } from './useWalkthroughReviewedFiles';
@@ -152,7 +154,7 @@ export const WalkthroughView = ({ directory: rootDirectory, visible = true }: Wa
     [setStoredTocWidth, tocWidth]
   );
   const [scope, setScope] = useState<WalkthroughWorkingTreeScope>('all');
-  const [pendingSourceSelection, setPendingSourceSelection] = useState<{ directory: string; kind: 'branch' | 'commit' | 'pr' } | null>(null);
+  const [pendingSourceSelection, setPendingSourceSelection] = useState<{ directory: string; kind: 'branch' | 'commit' | 'range' | 'pr' } | null>(null);
 
   const diffLayoutPreference = useUIStore((state) => state.diffLayoutPreference);
   const wrapLines = useUIStore((state) => state.diffWrapLines);
@@ -186,6 +188,15 @@ export const WalkthroughView = ({ directory: rootDirectory, visible = true }: Wa
   const requestedCommitHash = requestedTarget?.source.kind === 'commit' ? requestedTarget.source.hash : undefined;
   const commitComparison = useCommitComparison(directory || null, currentBranch, visible && isCommitScope, requestedCommitHash);
   const selectedCommitHash = commitComparison.selectedCommit?.hash ?? requestedCommitHash ?? null;
+  const choosingRange = pendingSourceSelection?.directory === directory && pendingSourceSelection.kind === 'range' && !requestedTarget;
+  const isRangeScope = choosingRange || requestedTarget?.source.kind === 'range';
+  const requestTarget = useWalkthroughStore((state) => state.requestTarget);
+  const requestRange = useCallback((source: Extract<WalkthroughSource, { kind: 'range' }>) => {
+    requestTarget(directory, { source });
+    setPendingSourceSelection(null);
+  }, [directory, requestTarget]);
+  const commitRange = useWalkthroughCommitRange(directory || null, currentBranch, visible && isRangeScope, requestRange);
+  const rangeSource = commitRange.source;
   const remoteNames = useMemo(
     () => new Set(binding.read?.repository.remotes.map((remote) => remote.name) ?? []),
     [binding.read],
@@ -216,10 +227,12 @@ export const WalkthroughView = ({ directory: rootDirectory, visible = true }: Wa
       ? { source: selectedPr, context: readContext }
       : isCommitScope && selectedCommitHash
         ? { source: { kind: 'commit', hash: selectedCommitHash } }
-        : requestedTarget?.source.kind === 'branch'
-          ? { source: branchSource ?? requestedTarget.source }
-          : requestedTarget ?? { source: { kind: 'working-tree', scope } },
-    [branchSource, isCommitScope, isPrScope, readContext, readsChangeRequests, requestedTarget, scope, selectedCommitHash, selectedPr]
+        : isRangeScope && rangeSource
+          ? { source: rangeSource }
+          : requestedTarget?.source.kind === 'branch'
+            ? { source: branchSource ?? requestedTarget.source }
+            : requestedTarget ?? { source: { kind: 'working-tree', scope } },
+    [branchSource, isCommitScope, isPrScope, isRangeScope, rangeSource, readContext, readsChangeRequests, requestedTarget, scope, selectedCommitHash, selectedPr]
   );
   const source = target.source;
   const commentOrigin = useMemo(() => diffCommentOriginFromTarget(target, directory), [directory, target]);
@@ -229,8 +242,9 @@ export const WalkthroughView = ({ directory: rootDirectory, visible = true }: Wa
   const isBranchScope = choosingBranchBase || source.kind === 'branch';
   const branchNeedsBase = choosingBranchBase || (source.kind === 'branch' && !branchSource);
   const commitNeedsSelection = choosingCommit || (isCommitScope && !selectedCommitHash);
+  const rangeNeedsSelection = isRangeScope && !rangeSource;
   const prNeedsSelection = isPrScope && !selectedPr;
-  const needsSourceSelection = branchNeedsBase || commitNeedsSelection || prNeedsSelection || prDiffUnavailable;
+  const needsSourceSelection = branchNeedsBase || commitNeedsSelection || rangeNeedsSelection || prNeedsSelection || prDiffUnavailable;
 
   const selectWorkingTree = useCallback(
     (value: WalkthroughWorkingTreeScope) => {
@@ -240,7 +254,6 @@ export const WalkthroughView = ({ directory: rootDirectory, visible = true }: Wa
     },
     [clearRequestedTarget, directory]
   );
-  const requestTarget = useWalkthroughStore((state) => state.requestTarget);
   useEffect(() => {
     if (!choosingPr || !selectedPr || !readsChangeRequests || !readContext) return;
     requestTarget(directory, { source: selectedPr, context: readContext });
@@ -287,8 +300,8 @@ export const WalkthroughView = ({ directory: rootDirectory, visible = true }: Wa
 
   const [sourceMenuOpen, setSourceMenuOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
-  const sourceValue = isPrScope ? 'pr' : isCommitScope ? 'commit' : isBranchScope ? 'branch' : source.kind === 'working-tree' ? source.scope : source.kind;
-  const sourceLabel = isPrScope ? t(changeRequestCopy('session.githubIntegration.tabs.pullRequests', changeRequestTerm)) : isCommitScope ? t('commitComparison.mode') : isBranchScope
+  const sourceValue = isPrScope ? 'pr' : isCommitScope ? 'commit' : isRangeScope ? 'range' : isBranchScope ? 'branch' : source.kind === 'working-tree' ? source.scope : source.kind;
+  const sourceLabel = isPrScope ? t(changeRequestCopy('session.githubIntegration.tabs.pullRequests', changeRequestTerm)) : isCommitScope ? t('commitComparison.mode') : isRangeScope ? t('commitRange.mode') : isBranchScope
     ? t('walkthrough.scope.branch')
     : source.kind === 'pr'
       ? `${t(changeRequestCopy('walkthrough.scope.pullRequest', changeRequestTerm), { number: source.number })}${revisionSuffix(source)}`
@@ -299,7 +312,7 @@ export const WalkthroughView = ({ directory: rootDirectory, visible = true }: Wa
           : t('walkthrough.scope.working');
   const openChanges = () => openContextPanelTab(panelDirectory, { mode: 'diff', diffScope: 'pr', targetDirectory: rootDirectory });
   const headerOffersGeneration = Boolean(view || review.blocked);
-  const sourceIcon = isPrScope ? 'git-pull-request' : isCommitScope ? 'git-commit' : isBranchScope ? 'git-branch' : 'file-edit';
+  const sourceIcon = isPrScope ? 'git-pull-request' : isCommitScope || isRangeScope ? 'git-commit' : isBranchScope ? 'git-branch' : 'file-edit';
 
   const isGitRepo = useIsGitRepo(gitDirectory || null);
   const ensureNestedRepos = useGitStore((state) => state.ensureNestedRepos);
@@ -368,9 +381,13 @@ export const WalkthroughView = ({ directory: rootDirectory, visible = true }: Wa
               value={sourceValue}
               onValueChange={(value) => {
                 setSourceMenuOpen(false);
-                if (value === 'commit') {
+                if (value === 'range' && rangeSource) {
+                  requestRange(rangeSource);
+                  return;
+                }
+                if (value === 'commit' || value === 'range') {
                   clearRequestedTarget(directory);
-                  setPendingSourceSelection({ directory, kind: 'commit' });
+                  setPendingSourceSelection({ directory, kind: value });
                   return;
                 }
                 if (value === 'branch') {
@@ -415,6 +432,9 @@ export const WalkthroughView = ({ directory: rootDirectory, visible = true }: Wa
               <DropdownMenuRadioItem value="commit">
                 {t('commitComparison.mode')}
               </DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="range">
+                {t('commitRange.mode')}
+              </DropdownMenuRadioItem>
               {offersChangeRequests && (
                 <DropdownMenuRadioItem value="pr">
                   {t(changeRequestCopy('session.githubIntegration.tabs.pullRequests', changeRequestTerm))}
@@ -457,6 +477,7 @@ export const WalkthroughView = ({ directory: rootDirectory, visible = true }: Wa
             />
           </div>
         )}
+        {isRangeScope && <WalkthroughRangePickers key={JSON.stringify([directory, currentBranch])} range={commitRange} />}
         {isPrScope && !prDiffUnavailable && (
           <div {...{ [WALKTHROUGH_HEADER_PICKER_ATTRIBUTE]: '' }} className="min-w-0 shrink">
             <PullRequestComparisonSelector key={JSON.stringify([directory, currentBranch])} comparison={prComparison} />
@@ -519,7 +540,11 @@ export const WalkthroughView = ({ directory: rootDirectory, visible = true }: Wa
                 </TooltipTrigger>
                 <TooltipContent side="bottom" sideOffset={6}>{t('walkthrough.action.previous')}</TooltipContent>
               </Tooltip>
-              {!showToc && <WalkthroughStepMenu review={review} view={view} />}
+              {!showToc && (
+                <span className={cn('inline-flex shrink-0', isRangeScope && 'walkthrough-header__spare')}>
+                  <WalkthroughStepMenu review={review} view={view} />
+                </span>
+              )}
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
@@ -549,7 +574,11 @@ export const WalkthroughView = ({ directory: rootDirectory, visible = true }: Wa
               labelClassName="walkthrough-header__label"
             />
           )}
-          {view && <UnreviewedFilesToggle compact enabled={unreviewedOnly} onChange={setUnreviewedOnly} />}
+          {view && (
+            <span className={cn('inline-flex shrink-0', isRangeScope && 'walkthrough-header__spare')}>
+              <UnreviewedFilesToggle compact enabled={unreviewedOnly} onChange={setUnreviewedOnly} />
+            </span>
+          )}
           <Popover.Root open={moreOpen} onOpenChange={setMoreOpen}>
             <Tooltip disabled={moreOpen}>
               <TooltipTrigger asChild>
@@ -575,6 +604,12 @@ export const WalkthroughView = ({ directory: rootDirectory, visible = true }: Wa
                   aria-label={t('walkthrough.options.title')}
                   className={cn(dropdownMenuPopupClass, 'w-64 max-w-[calc(100vw-2rem)] p-3')}
                 >
+                  {isRangeScope && view && (
+                    <div className="mb-3 flex items-center gap-2">
+                      {!showToc && <WalkthroughStepMenu review={review} view={view} />}
+                      <UnreviewedFilesToggle compact enabled={unreviewedOnly} onChange={setUnreviewedOnly} />
+                    </div>
+                  )}
                   <WalkthroughOptions
                     review={review}
                     hasView={Boolean(view)}
@@ -608,6 +643,11 @@ export const WalkthroughView = ({ directory: rootDirectory, visible = true }: Wa
           <div className="flex flex-1 items-center justify-center gap-2 p-8 typography-meta text-muted-foreground">
             {commitComparison.loading ? <Icon name="loader-4" className="size-6 animate-spin" />
               : commitComparison.error ?? t('commitComparison.noCommits')}
+          </div>
+        ) : rangeNeedsSelection ? (
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center typography-meta text-muted-foreground">
+            {commitRange.loading && !commitRange.to ? <Icon name="loader-4" className="size-6 animate-spin" />
+              : commitRange.error ?? t(commitRange.to ? 'commitRange.pickFirst' : 'commitComparison.noCommits')}
           </div>
         ) : branchNeedsBase ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">

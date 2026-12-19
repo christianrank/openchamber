@@ -47,9 +47,13 @@ Les observations énoncent des faits sur le changement et ne disent rien de la j
 | Indexées | Uniquement ce qui partirait dans un commit maintenant |
 | Non indexées | Copie de travail et nouveaux fichiers |
 | Cette branche | Tous les commits de la branche absents de sa base |
+| Commit | Un seul commit de la branche actuelle, comparé au commit précédent |
+| Plage de commits | Tous les commits, du premier que vous choisissez jusqu’au dernier |
 | Pull request | La modification telle qu’elle existe sur son hébergeur (GitHub, GitLab, Gitea, Forgejo, ou le dernier patchset sur Gerrit) |
 
 **Cette branche** ne veut pas dire « commits non poussés » : c’est tout ce que la branche ajoute à sa base, poussé ou non. Après un commit mais avant un push, elle et la pull request diffèrent donc volontairement : l’une montre ce que vous avez fait, l’autre ce que voient les relecteurs.
+
+**Plage de commits** inclut le premier et le dernier commit, et un merge entre les deux apporte tout ce qu’il a fusionné ; les modifications non validées n’en font pas partie.
 
 Chaque portée est stockée séparément : passer de l’une à l’autre ne perd jamais rien.
 

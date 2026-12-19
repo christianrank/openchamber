@@ -5,7 +5,7 @@ import type { WalkthroughTarget } from '@/lib/walkthrough/types';
 import { useCallableModelProviders } from '@/hooks/useCallableModelProviders';
 import { useConfigStore } from '@/stores/useConfigStore';
 import { useGitStore } from '@/stores/useGitStore';
-import { type WalkthroughEntry, useWalkthroughStore } from '@/stores/useWalkthroughStore';
+import { EMPTY_ENTRY, type WalkthroughEntry, useWalkthroughStore } from '@/stores/useWalkthroughStore';
 import { useWalkthroughStageProgress } from './useWalkthroughStageProgress';
 
 interface WalkthroughReviewOptions {
@@ -19,7 +19,7 @@ interface WalkthroughReviewOptions {
 export const useWalkthroughReview = ({ directory, target, visible, needsSourceSelection, revision }: WalkthroughReviewOptions) => {
   const { locale, locales } = useI18n();
   const runtimeKey = useGitStore((state) => state.runtimeKey);
-  const entry: WalkthroughEntry = useWalkthroughStore((state) => state.getEntry(directory, target));
+  const entry: WalkthroughEntry = useWalkthroughStore((state) => needsSourceSelection ? EMPTY_ENTRY : state.getEntry(directory, target));
   const load = useWalkthroughStore((state) => state.load);
   const generate = useWalkthroughStore((state) => state.generate);
   const cancelGeneration = useWalkthroughStore((state) => state.cancel);

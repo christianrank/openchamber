@@ -1,4 +1,4 @@
-import { getDiff, getRangeDiff, getCommitDiff, getUntrackedDiffs, listUntrackedPaths } from '../git/service.js';
+import { getDiff, getRangeDiff, getCommitDiff, getCommitRangeDiff, getUntrackedDiffs, listUntrackedPaths } from '../git/service.js';
 import assert from 'node:assert/strict';
 import { isString } from '../shared/guards.js';
 import { joinProjectPath } from '../source-control/project-path.js';
@@ -16,6 +16,8 @@ interface SourceInput {
   linked?: unknown;
   sourceRepo?: unknown;
   hash?: unknown;
+  from?: unknown;
+  to?: unknown;
 }
 
 export interface SourceRequest {
@@ -37,6 +39,8 @@ const hashText = (hash: SourceInput['hash']) => {
   return String(hash);
 };
 const isWorkingTreeScope = (value: string): value is Extract<WalkthroughSource, { kind: 'working-tree' }>['scope'] => WORKING_TREE_SCOPES.has(value);
+
+const FULL_COMMIT_HASH = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i;
 
 const WORKING_TREE_SCOPES = new Set(['all', 'staged', 'working']);
 
@@ -106,7 +110,7 @@ export function parseSource(raw: SourceRequest['source']): WalkthroughSource {
   }
 
   if (raw.kind === 'commit') {
-    if (!/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i.test(hashText(raw.hash))) {
+    if (!FULL_COMMIT_HASH.test(hashText(raw.hash))) {
       throw new WalkthroughSourceError('commit sources require a full commit hash');
     }
     try {
@@ -121,6 +125,14 @@ export function parseSource(raw: SourceRequest['source']): WalkthroughSource {
     }
   }
 
+  if (raw.kind === 'range') {
+    const { from, to } = raw;
+    if (!isString(from) || !isString(to) || !FULL_COMMIT_HASH.test(from) || !FULL_COMMIT_HASH.test(to)) {
+      throw new WalkthroughSourceError('range sources require the full hashes of the first and last commit');
+    }
+    return { kind: 'range', from: from.toLowerCase(), to: to.toLowerCase() };
+  }
+
   throw new WalkthroughSourceError(`Unknown source kind "${String(raw.kind)}"`);
 }
 
@@ -128,6 +140,7 @@ export function sourceKey(source: WalkthroughSource) {
   if (source.kind === 'working-tree') return `working-tree:${source.scope}`;
   if (source.kind === 'branch') return `branch:${source.baseRef}...${source.headRef}`;
   if (source.kind === 'commit') return `commit:${source.hash}`;
+  if (source.kind === 'range') return `range:${source.from}..${source.to}`;
   const pr = source.sourceRepo ? `pr:${joinProjectPath(source.sourceRepo.owner, source.sourceRepo.repo)}:${source.number}` : `pr:${source.number}`;
   return source.revision ? `${pr}@${source.revision}` : pr;
 }
@@ -172,6 +185,14 @@ export async function loadSourceSections(directory: string, source: WalkthroughS
     return {
       sections: patch.trim() ? [{ scope: 'commit', patch }] : [],
       meta: { hash: source.hash },
+    };
+  }
+
+  if (source.kind === 'range') {
+    const patch = await getCommitRangeDiff(directory, { from: source.from, to: source.to });
+    return {
+      sections: patch.trim() ? [{ scope: 'range', patch }] : [],
+      meta: { from: source.from, to: source.to },
     };
   }
 

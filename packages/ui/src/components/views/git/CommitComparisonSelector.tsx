@@ -14,6 +14,12 @@ import { formatDateTimeForPreference } from '@/lib/timeFormat';
 import { useUIStore } from '@/stores/useUIStore';
 import { cn } from '@/lib/utils';
 
+interface CommitPickerLabels {
+  select: string;
+  selected: string;
+  shown: string;
+}
+
 interface CommitComparisonSelectorProps {
   commits: readonly GitLogEntry[];
   selectedHash: string | null;
@@ -22,15 +28,17 @@ interface CommitComparisonSelectorProps {
   onSelect: (commit: GitLogEntry) => void;
   onRefresh: () => void;
   mobile?: boolean;
+  labels?: CommitPickerLabels;
 }
 
-export function CommitComparisonSelector({ commits, selectedHash, loading, error, onSelect, onRefresh, mobile = false }: CommitComparisonSelectorProps) {
+export function CommitComparisonSelector({ commits, selectedHash, loading, error, onSelect, onRefresh, mobile = false, labels }: CommitComparisonSelectorProps) {
   const { t } = useI18n();
   const tabletLayout = useTabletLayout();
   const useSheet = mobile && !tabletLayout.enabled;
   const timeFormat = useUIStore((state) => state.timeFormatPreference);
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
+  const selectLabel = labels?.select ?? t('commitComparison.select');
   const changeOpen = (value: boolean) => {
     setOpen(value);
     if (!value) setSearch('');
@@ -42,9 +50,9 @@ export function CommitComparisonSelector({ commits, selectedHash, loading, error
       onClick={useSheet ? () => changeOpen(true) : undefined}
       aria-haspopup={useSheet ? 'dialog' : undefined}
       aria-expanded={useSheet ? open : undefined}
-      aria-label={t('commitComparison.select')}>
-      <Icon name="git-commit" className="size-3.5" />
-      <span className="truncate">{selectedHash?.slice(0, 8) ?? t('commitComparison.select')}</span>
+      aria-label={labels && selectedHash ? labels.shown : selectLabel}>
+      {!labels && <Icon name="git-commit" className="size-3.5" />}
+      <span className="truncate">{selectedHash ? labels?.selected ?? selectedHash.slice(0, 8) : selectLabel}</span>
       <Icon name="arrow-down-s" className="size-3.5" />
     </Button>
   );
@@ -89,14 +97,14 @@ export function CommitComparisonSelector({ commits, selectedHash, loading, error
   if (useSheet) {
     return <>
       {trigger}
-      <MobileOverlayPanel open={open} title={t('commitComparison.select')} onClose={() => changeOpen(false)}>
+      <MobileOverlayPanel open={open} title={selectLabel} onClose={() => changeOpen(false)}>
         {picker}
       </MobileOverlayPanel>
     </>;
   }
   return (
     <DropdownMenu open={open} onOpenChange={changeOpen}>
-      <HoverTooltip label={selectedHash ? t('contextTooltips.diff.commitShown', { hash: selectedHash }) : t('commitComparison.select')} side="bottom">
+      <HoverTooltip label={selectedHash ? labels?.shown ?? t('contextTooltips.diff.commitShown', { hash: selectedHash }) : selectLabel} side="bottom">
         <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
       </HoverTooltip>
       <DropdownMenuContent align="start" className="w-[32rem] max-w-[calc(100vw-2rem)] p-0">

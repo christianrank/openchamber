@@ -49,6 +49,7 @@ import { createStashOperations } from './stash.js';
 import { patchLinePath } from './patch-paths.js';
 import { decodeDetectedText } from '../fs/text-encoding.js';
 import { RESOLVED_WORKTREE_START_COMMIT } from './service-contracts.js';
+import { commitShowArgs, readCommitDiff, readCommitRangeDiff, resolveCommitHash } from './commit-diff.js';
 import { assertPathHasNoMergeConflict, readPathDiffShowingConflictAgainstHead } from './conflict-diff.js';
 import { readBranchAfterRebaseOrBisect, readBranchConfigRecords, readWorktreeOwnBranches } from './worktree-branch.js';
 import type { SimpleGit, BranchSummary, FileStatusResult, RemoteWithRefs } from 'simple-git';
@@ -6295,6 +6296,8 @@ export async function getLog(directory: string, options: LogOptions = {}) {
     if (options.to) {
       const probe = await runGitCommand(repoRoot, ['rev-parse', '--verify', '--quiet', '--end-of-options', `${options.to}^{commit}`]);
       if (!probe.success && probe.exitCode === 1) {
+        const checkedOut = await git.raw(['symbolic-ref', '-q', 'HEAD']).then((ref) => ref.trim(), () => '');
+        if (checkedOut === options.to) return { all: [], latest: null, total: 0 };
         throw Object.assign(new Error(`Revision '${options.to}' not found`), { code: 'revision_not_found' });
       }
       if (!probe.success) throw new Error(probe.message || 'Failed to verify revision');
@@ -6541,21 +6544,14 @@ export async function canonicalizeWorktreeState(directory: string) {
   };
 }
 
-async function resolveCommitHash(git: SimpleGit, hash: CommitDiffOptions['hash']) {
-  if (!/^[0-9a-f]{7,64}$/i.test(String(hash))) throw new Error('A commit hash is required');
-  return (await git.raw(['rev-parse', '--verify', '--end-of-options', `${hash}^{commit}`])).trim();
+export async function getCommitDiff(directory: string, options: CommitDiffOptions = {}) {
+  const { git } = await createRepositoryGitContext(directory);
+  return readCommitDiff(git, options);
 }
 
-const commitShowArgs = (hash: string) => ['show', '--format=', '--root', '--diff-merges=first-parent', '--find-renames', hash];
-
-export async function getCommitDiff(directory: string, { hash, path: filePath, previousPath, contextLines = 3 }: CommitDiffOptions = {}) {
-  const { git } = await createRepositoryGitContext(directory);
-  const commit = await resolveCommitHash(git, hash);
-  const paths = [filePath, previousPath].filter(Boolean).map((value) => `:(literal)${value}`);
-  return git.raw([
-    ...commitShowArgs(commit), '--no-color', '--no-ext-diff', '--src-prefix=a/', '--dst-prefix=b/', `-U${Math.max(0, contextLines)}`,
-    '--', ...paths,
-  ]);
+export async function getCommitRangeDiff(directory: string, range: { from: string; to: string }) {
+  const { git, repoRoot } = await createRepositoryGitContext(directory);
+  return readCommitRangeDiff({ git, repoRoot, runGit: runGitCommand }, range);
 }
 
 export async function getCommitFiles<Hash>(directory: string, commitHash: Hash) {

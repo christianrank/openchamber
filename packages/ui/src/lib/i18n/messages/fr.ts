@@ -88,6 +88,7 @@ import { pluginsGridI18n } from './plugins-grid.i18n';
 import { integrationsCatalogI18n } from './integrations-catalog.i18n';
 import { diffFindI18n } from './diff-find.i18n';
 import { diffReviewedI18n } from './diff-reviewed.i18n';
+import { commitRangeI18n } from './commit-range.i18n';
 import { gitRepositoriesI18n } from './git-repositories.i18n';
 import { contextWindowI18n } from './context-window.i18n';
 import { usageHistoryI18n } from './usage-history.i18n';
@@ -326,6 +327,7 @@ export const dict: LocaleDictionary = {
   ...integrationsCatalogI18n['fr'],
   ...diffFindI18n['fr'],
   ...diffReviewedI18n['fr'],
+  ...commitRangeI18n['fr'],
   ...gitRepositoriesI18n['fr'],
   ...contextWindowI18n['fr'],
   ...usageHistoryI18n['fr'],

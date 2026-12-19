@@ -8,6 +8,7 @@ export type ReviewedFilesScope =
   | { kind: 'working-tree'; scope: WorkingTreeSide }
   | { kind: 'branch'; baseRef: string; headRef: string }
   | { kind: 'commit'; hash: string }
+  | { kind: 'range'; from: string; to: string }
   | { kind: 'pr'; number: number; sourceRepo?: { owner: string; repo: string } }
   | { kind: 'turn'; sessionId: string; turnId?: string };
 
@@ -37,6 +38,8 @@ export const reviewedFilesScopeFromWalkthrough = (
       return { kind: 'branch', baseRef: source.baseRef, headRef: source.headRef };
     case 'commit':
       return { kind: 'commit', hash: source.hash };
+    case 'range':
+      return { kind: 'range', from: source.from, to: source.to };
     case 'pr':
       return { kind: 'pr', number: source.number, sourceRepo: source.sourceRepo };
   }
@@ -55,6 +58,8 @@ export const reviewedFilesScopeKey = (
       return `${runtimeKey}\0${normalizedDirectory}\0branch:${scope.baseRef}\0${scope.headRef}`;
     case 'commit':
       return `${runtimeKey}\0${normalizedDirectory}\0commit:${scope.hash}`;
+    case 'range':
+      return `${runtimeKey}\0${normalizedDirectory}\0range:${scope.from}..${scope.to}`;
     case 'pr': {
       const repo = scope.sourceRepo ? `${scope.sourceRepo.owner}/${scope.sourceRepo.repo}` : '';
       return `${runtimeKey}\0${normalizedDirectory}\0pr:${repo}\0${scope.number}`;
