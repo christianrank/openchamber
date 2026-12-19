@@ -17,7 +17,7 @@ export function useWalkthroughCommitRange(directory: string | null, branch: stri
   const to = remembered?.to ?? commits[0] ?? null;
   const from = remembered?.from ?? null;
   const fromCommits = useMemo(() => (to ? commitsUpTo(commits, to) : NO_COMMITS), [commits, to]);
-  const included = useMemo(() => (from && to ? commitsInRange(commits, from, to) : undefined), [commits, from, to]);
+  const containsFrom = (commit: GitLogEntry) => from !== null && commitsUpTo(commits, commit).some((entry) => entry.hash === from.hash);
   const fromHash = from?.hash;
   const toHash = to?.hash;
   const source = useMemo<RangeSource | null>(
@@ -28,7 +28,8 @@ export function useWalkthroughCommitRange(directory: string | null, branch: stri
   return {
     commits,
     fromCommits,
-    included,
+    rangeFrom: (commit: GitLogEntry) => (to ? commitsInRange(commits, commit, to) : undefined),
+    rangeTo: (commit: GitLogEntry) => (from && containsFrom(commit) ? commitsInRange(commits, from, commit) : undefined),
     from,
     to,
     source,
@@ -41,9 +42,9 @@ export function useWalkthroughCommitRange(directory: string | null, branch: stri
       onChosen({ kind: 'range', from: commit.hash, to: to.hash });
     },
     selectTo: (commit: GitLogEntry) => {
-      const containsFrom = from !== null && commitsUpTo(commits, commit).some((entry) => entry.hash === from.hash);
-      selectRange(key, { from: containsFrom ? from : null, to: commit });
-      if (containsFrom) onChosen({ kind: 'range', from: from.hash, to: commit.hash });
+      const keptFrom = containsFrom(commit) ? from : null;
+      selectRange(key, { from: keptFrom, to: commit });
+      if (keptFrom) onChosen({ kind: 'range', from: keptFrom.hash, to: commit.hash });
     },
   };
 }

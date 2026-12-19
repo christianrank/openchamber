@@ -19,6 +19,7 @@ const HISTORY = [
   commit('second', 'first'), commit('first', 'root'), commit('root'),
 ];
 let history = HISTORY;
+const entry = (name: string) => HISTORY.find((candidate) => candidate.hash === name) ?? commit(name);
 
 beforeAll(() => {
   const globals = {
@@ -76,7 +77,6 @@ const mount = async () => {
     if (!captured.current) throw new Error('The range did not render');
     return captured.current;
   };
-  const entry = (name: string) => HISTORY.find((candidate) => candidate.hash === name) ?? commit(name);
   return {
     range,
     chosen,
@@ -140,19 +140,21 @@ test('a new last commit keeps the first one only while it still contains it', as
   await view.unmount();
 });
 
-test('the marked commits are the ones the range diff covers', async () => {
+test('each list previews the commits the range diff would cover', async () => {
   const view = await mount();
   await view.show('feature');
-  expect(view.range().included).toBeUndefined();
+  const from = (name: string) => [...view.range().rangeFrom(entry(name)) ?? []];
+  const to = (name: string) => [...view.range().rangeTo(entry(name)) ?? []];
   // The merge brings `side` into the diff, although it was cut before `second`.
+  expect(from('second')).toEqual(['last', 'merge', 'side', 'second']);
+  expect(to('merge')).toEqual([]);
+
   await view.selectFrom('second');
-  expect([...view.range().included ?? []]).toEqual(['last', 'merge', 'side', 'second']);
-  // `side` is listed between these two, but `second` does not contain it.
-  await view.selectTo('second');
-  await view.selectFrom('first');
-  expect([...view.range().included ?? []]).toEqual(['second', 'first']);
-  await view.selectFrom('second');
-  expect([...view.range().included ?? []]).toEqual(['second']);
+  expect(to('merge')).toEqual(['merge', 'side', 'second']);
+  expect(to('second')).toEqual(['second']);
+  // These do not contain the first commit, so choosing them would ask for it again.
+  expect(to('side')).toEqual([]);
+  expect(to('first')).toEqual([]);
   await view.unmount();
 });
 

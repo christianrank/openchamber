@@ -43,9 +43,12 @@ published pull request snapshots, comment origins and shared diff search.
   the first, so a later commit never moves a chosen range. The first picker lists
   only commits the last one contains, as far as the loaded history reaches; a new
   last commit that no longer contains the first clears it and asks again. Each
-  picker names the other end in its list and tints the commits the diff covers.
+  picker names the other end in its list and tints the commits the diff would
+  cover if the active row were chosen, starting from the current choice.
   Those follow the commit graph from the first commit's first parent, since rows
   between the two ends can belong to neither.
+  Opening a picker reloads its list, and cmdk drops the active row with it, so
+  the picker holds that row itself while loading.
 - While a source still has to be chosen, the panel shows no progress, Stop or
   error of the source it fell back to.
 - Model and language mismatch banners require a settled read. An in-flight read

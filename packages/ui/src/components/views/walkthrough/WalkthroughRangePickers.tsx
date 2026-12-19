@@ -9,7 +9,7 @@ interface WalkthroughRangePickersProps {
 
 export const WalkthroughRangePickers = ({ range }: WalkthroughRangePickersProps) => {
   const { t } = useI18n();
-  const history = { loading: range.loading, error: range.error, onRefresh: () => void range.refresh(), rangeHashes: range.included };
+  const history = { loading: range.loading, error: range.error, onRefresh: () => void range.refresh() };
   const fromHash = range.from?.hash ?? null;
   const toHash = range.to?.hash ?? null;
   const short = (hash: string | null) => ({ hash: hash?.slice(0, 8) ?? '' });
@@ -21,6 +21,7 @@ export const WalkthroughRangePickers = ({ range }: WalkthroughRangePickersProps)
           commits={range.fromCommits}
           selectedHash={fromHash}
           otherEnd={toHash ? { hash: toHash, label: t('commitRange.toMark') } : undefined}
+          rangeWith={range.rangeFrom}
           onSelect={range.selectFrom}
           labels={{ select: t('commitRange.selectFirst'), selected: t('commitRange.from', short(fromHash)), shown: t('commitRange.firstShown', short(fromHash)) }}
         />
@@ -31,6 +32,7 @@ export const WalkthroughRangePickers = ({ range }: WalkthroughRangePickersProps)
           commits={range.commits}
           selectedHash={toHash}
           otherEnd={fromHash ? { hash: fromHash, label: t('commitRange.fromMark') } : undefined}
+          rangeWith={range.rangeTo}
           onSelect={range.selectTo}
           labels={{ select: t('commitRange.selectLast'), selected: t('commitRange.to', short(toHash)), shown: t('commitRange.lastShown', short(toHash)) }}
         />
