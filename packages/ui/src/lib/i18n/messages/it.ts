@@ -810,6 +810,7 @@ export const dict = {
   'sessions.sidebar.work.title': "In lavorazione",
   'sessions.sidebar.session.work.track': "Segna come in lavorazione",
   'sessions.sidebar.session.work.markDone': "Segna come completata",
+  'sessions.sidebar.session.work.dismissDoneHint': 'Ignora',
   'sessions.sidebar.session.work.doneSuggested': "Sembra completata",
   'sessions.sidebar.session.work.updateFailed': "Impossibile aggiornare la sessione",
   'sessions.sidebar.session.pin.pinFailed': "Impossibile fissare la sessione",

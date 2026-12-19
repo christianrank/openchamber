@@ -73,6 +73,7 @@ import { SessionMachineMoveItems } from './SessionMachineMoveItems';
 type SessionMenuWork = {
   inWork: boolean;
   toggle: () => void;
+  dismissDoneHint: (() => void) | null;
 } | 'blocked-by-pin';
 
 export type SessionMenuFolders = {
@@ -552,6 +553,14 @@ export function SessionActionsMenuItems({
           <Item onClick={work.toggle} className="[&>svg]:me-1">
             <Icon name={work.inWork ? 'check' : 'eye'} className="me-1 h-4 w-4" />
             {work.inWork ? t('sessions.sidebar.session.work.markDone') : t('sessions.sidebar.session.work.track')}
+          </Item>
+        </SessionMenuItemHint>
+      ) : null}
+      {work !== 'blocked-by-pin' && work?.dismissDoneHint ? (
+        <SessionMenuItemHint hint={t('sessions.sidebar.session.menuHint.dismissDoneHint')}>
+          <Item onClick={work.dismissDoneHint} className="[&>svg]:me-1">
+            <Icon name="close" className="me-1 h-4 w-4" />
+            {t('sessions.sidebar.session.work.dismissDoneHint')}
           </Item>
         </SessionMenuItemHint>
       ) : null}

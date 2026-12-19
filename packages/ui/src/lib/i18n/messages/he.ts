@@ -773,6 +773,7 @@ export const dict = {
   'sessions.sidebar.work.title': 'בעבודה',
   'sessions.sidebar.session.work.track': 'עקוב כבעבודה',
   'sessions.sidebar.session.work.markDone': 'סמן כהושלם',
+  'sessions.sidebar.session.work.dismissDoneHint': 'התעלם',
   'sessions.sidebar.session.work.doneSuggested': 'נראה שהושלם',
   'sessions.sidebar.session.work.updateFailed': 'לא ניתן היה לעדכן את ההפעלה',
   'sessions.sidebar.session.pin.pinFailed': 'לא ניתן היה להצמיד את ההפעלה',

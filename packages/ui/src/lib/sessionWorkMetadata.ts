@@ -43,6 +43,17 @@ function isHintCurrent(session: Session | null | undefined, writtenAt: number | 
 
 const openchamberSchema = z.object({ openchamber: z.record(z.string(), z.json()) });
 
+const workRecordSchema = z.object({ openchamber: z.object({ work: z.record(z.string(), z.json()) }) });
+
+export function withoutDoneSuggestion(metadata: Metadata): Metadata {
+  const namespace = openchamberSchema.safeParse(metadata).data?.openchamber;
+  const current = workRecordSchema.safeParse(metadata).data?.openchamber.work;
+  if (!namespace || current?.suggestDoneAt === undefined) return metadata;
+  const work = { ...current };
+  delete work.suggestDoneAt;
+  return { ...metadata, openchamber: { ...namespace, work } };
+}
+
 export function withSessionWorkClosed(metadata: Metadata, now: number): Metadata {
   return inWorkSchema.safeParse(metadata).success ? withSessionWorkState(metadata, 'done', now) : metadata;
 }

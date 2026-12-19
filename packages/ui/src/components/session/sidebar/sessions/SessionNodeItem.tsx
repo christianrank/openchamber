@@ -161,7 +161,7 @@ function SessionNodeItemComponent(props: SessionNodeItemProps): React.ReactNode 
     waitingOnUser,
   } = useSessionRowLiveState({ node, sessionDirectory, isExpanded, showSubagentSessions, isActive, timelineBadgeSessionScopes });
   const showsOpenHiddenSession = useShowsOpenHiddenSession(node, isExpanded, showSubagentSessions, chatCovered);
-  const { canTrackWork, pinBlocksWork, isInWork, showDoneHint, toggleWork } = useSessionRowWork({
+  const { canTrackWork, pinBlocksWork, isInWork, showDoneHint, toggleWork, dismissDoneHint } = useSessionRowWork({
     node,
     ownsWork,
     archivedBucket,
@@ -183,6 +183,7 @@ function SessionNodeItemComponent(props: SessionNodeItemProps): React.ReactNode 
     pinBlocksWork,
     isInWork,
     toggleWork,
+    dismissDoneHint,
     projectId,
     sessionProjectId,
     folderOwnerKey,

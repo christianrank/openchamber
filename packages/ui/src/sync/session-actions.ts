@@ -971,7 +971,7 @@ export async function patchSessionMetadata(
   return updated
 }
 
-async function patchShownSessionMetadata(sessionId: string, directory: string | null | undefined, updater: (metadata: SessionMetadataRecord) => SessionMetadataRecord, expectedRuntimeKey: string): Promise<Session> {
+export async function patchShownSessionMetadata(sessionId: string, directory: string | null | undefined, updater: (metadata: SessionMetadataRecord) => SessionMetadataRecord, expectedRuntimeKey: string): Promise<Session> {
   const held = useGlobalSessionsStore.getState().entityById.get(sessionId)
   const targetDirectory = directory ?? getSessionDirectory(sessionId)
   const record = held ? await writeShownMetadata(held, updater, (patch) => requestSessionMetadataUpdate(sessionId, patch, targetDirectory)) : await patchSessionMetadata(sessionId, directory, updater, expectedRuntimeKey)

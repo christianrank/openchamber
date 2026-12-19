@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import type { Metadata, Session } from '@/lib/opencode/model';
-import { getSessionWork, isDoneSuggested, isReviewSuggested, isSessionInWork, withSessionWorkClosed, withSessionWorkState } from './sessionWorkMetadata';
+import { getSessionWork, isDoneSuggested, isReviewSuggested, isSessionInWork, withSessionWorkClosed, withSessionWorkState, withoutDoneSuggestion } from './sessionWorkMetadata';
 
 // SAFETY: fixture carries the identity fields and what the work helpers read.
 const session = (metadata: Metadata, idle = 100): Session => ({
@@ -54,6 +54,18 @@ describe('session work metadata', () => {
 
     // Asking for the state it already has changes nothing.
     expect(withSessionWorkState(closed, 'done', 30)).toBe(closed);
+  });
+
+  test('dismissing the done hint removes only the mark, and a later suggestion shows it again', () => {
+    const hinted: Metadata = { other: 1, openchamber: { goal: { id: 'g' }, work: { state: 'open', openedAt: 5, openedBy: 'jev', note: 'kept', suggestDoneAt: 150 } } };
+    const dismissed = withoutDoneSuggestion(hinted);
+    expect(dismissed).toEqual({ other: 1, openchamber: { goal: { id: 'g' }, work: { state: 'open', openedAt: 5, openedBy: 'jev', note: 'kept' } } });
+    expect(isDoneSuggested(session(dismissed))).toBe(false);
+    expect(isSessionInWork(session(dismissed))).toBe(true);
+    expect(withoutDoneSuggestion(dismissed)).toBe(dismissed);
+
+    const later: Metadata = { openchamber: { work: { state: 'open', openedAt: 5, openedBy: 'jev', suggestDoneAt: 350 } } };
+    expect(isDoneSuggested(session(later, 300))).toBe(true);
   });
 
   test('closing for a pin closes only work that is open, and gives a session never in work no record', () => {

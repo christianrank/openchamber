@@ -808,6 +808,7 @@ export const dict = {
   'sessions.sidebar.work.title': 'In Arbeit',
   'sessions.sidebar.session.work.track': 'Als in Arbeit verfolgen',
   'sessions.sidebar.session.work.markDone': 'Als erledigt markieren',
+  'sessions.sidebar.session.work.dismissDoneHint': 'Verwerfen',
   'sessions.sidebar.session.work.doneSuggested': 'Sieht erledigt aus',
   'sessions.sidebar.session.work.updateFailed': 'Sitzung konnte nicht aktualisiert werden',
   'sessions.sidebar.session.pin.pinFailed': 'Sitzung konnte nicht angeheftet werden',

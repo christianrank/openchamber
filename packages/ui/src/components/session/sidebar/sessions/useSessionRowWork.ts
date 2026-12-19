@@ -8,7 +8,7 @@ import { useUIStore } from '@/stores/useUIStore';
 import type { SessionNode } from '../types';
 import { normalizePath } from '../utils';
 import { collectSessionWorkInWork } from '../works/sidebarWorks';
-import { toggleSessionWork } from './sessionWorkToggle';
+import { dismissSessionDoneHint, toggleSessionWork } from './sessionWorkToggle';
 
 type SessionRowWorkInput = {
   node: SessionNode;
@@ -45,5 +45,6 @@ export function useSessionRowWork({
   const isInWork = workSessionsInWork.length > 0;
   const showDoneHint = sessionDoneHintEnabled && isInWork && !isStreaming && isDoneSuggested(session);
   const toggleWork = () => { void toggleSessionWork(session.id, sessionDirectory, workSessionsInWork, t); };
-  return { canTrackWork, pinBlocksWork, isInWork, showDoneHint, toggleWork };
+  const dismissDoneHint = showDoneHint ? () => { void dismissSessionDoneHint(session.id, sessionDirectory, t); } : null;
+  return { canTrackWork, pinBlocksWork, isInWork, showDoneHint, toggleWork, dismissDoneHint };
 }

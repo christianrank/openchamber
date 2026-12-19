@@ -4,6 +4,7 @@ import type { Session } from '@/lib/opencode/model';
 import { leaveFinishedSessions } from '@/lib/sessionTabs';
 import { setSessionWorkState } from '@/sync/session-actions';
 import { settleRunningOperatorChildren } from '@/sync/operator-children-done';
+import { dismissDoneSuggestion } from '@/sync/session-done-hint';
 import { normalizePath } from '../utils';
 
 export const toggleSessionWork = async (
@@ -24,6 +25,18 @@ export const toggleSessionWork = async (
     const failed = outcomes.find((outcome) => outcome.status === 'rejected');
     if (failed) throw failed.reason;
     leaveFinishedSessions(inWork.map((entry) => entry.id));
+  } catch {
+    toast.error(t('sessions.sidebar.session.work.updateFailed'));
+  }
+};
+
+export const dismissSessionDoneHint = async (
+  sessionId: string,
+  directory: string | null | undefined,
+  t: ReturnType<typeof useI18n>['t'],
+): Promise<void> => {
+  try {
+    await dismissDoneSuggestion(sessionId, directory);
   } catch {
     toast.error(t('sessions.sidebar.session.work.updateFailed'));
   }

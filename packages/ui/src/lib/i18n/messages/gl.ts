@@ -896,6 +896,7 @@ export const dict: LocaleDictionary = {
   "sessions.sidebar.work.title": "En curso",
   "sessions.sidebar.session.work.track": "Seguir como en curso",
   "sessions.sidebar.session.work.markDone": "Marcar como feito",
+  "sessions.sidebar.session.work.dismissDoneHint": "Descartar",
   "sessions.sidebar.session.work.doneSuggested": "Parece rematada",
   "sessions.sidebar.session.work.updateFailed": "Non se puido actualizar a sesión",
   "sessions.sidebar.session.pin.pinFailed": "Non se puido fixar a sesión",

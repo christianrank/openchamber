@@ -2,7 +2,7 @@ import React from 'react';
 import { toast } from '@/components/ui';
 import { SessionActionsMenuItems } from '@/components/session/sidebar/sessions/SessionActionsMenuItems';
 import type { SessionMenuSlots } from '@/components/session/sidebar/sessions/sessionMenuSlots';
-import { toggleSessionWork } from '@/components/session/sidebar/sessions/sessionWorkToggle';
+import { dismissSessionDoneHint, toggleSessionWork } from '@/components/session/sidebar/sessions/sessionWorkToggle';
 import { collectNestedWorkInWork, resolveSessionMenuPlacement } from '@/components/session/sidebar/sessions/sessionMenuPlacement';
 import { useSessionWorktreeMenuLoader } from '@/components/session/sidebar/sessionWorktreeMenuLoader';
 import { isChatDirectoryPath } from '@/lib/chatDirectories';
@@ -11,12 +11,14 @@ import { useI18n } from '@/lib/i18n';
 import type { Session } from '@/lib/opencode/model';
 import { normalizePath } from '@/lib/pathNormalization';
 import { isSessionPinnedInMetadata } from '@/lib/sessionPins';
+import { isDoneSuggested } from '@/lib/sessionWorkMetadata';
 import { useSidebarSpaces } from '@/lib/spaces/spaces-store';
 import { useGlobalSessionsStore } from '@/stores/useGlobalSessionsStore';
 import { useProjectsStore } from '@/stores/useProjectsStore';
 import { useSessionDisplayStore } from '@/stores/useSessionDisplayStore';
 import { useUIStore } from '@/stores/useUIStore';
 import { useGlobalSyncStore } from '@/sync/global-sync-store';
+import { useSessionTurnActivity } from '@/sync/global-session-status';
 import { isRestorableOnItsOwn } from '@/sync/session-restore-rule';
 import { useSessionUIStore } from '@/sync/session-ui-store';
 
@@ -53,6 +55,8 @@ export function HeaderSessionActionsMenuItems({
   const availableWorktreesByProject = useSessionUIStore((state) => state.availableWorktreesByProject);
   const worktreeMetadata = useSessionUIStore((state) => state.worktreeMetadata);
   const sessionWorkEnabled = useUIStore((state) => state.sessionWorkEnabled);
+  const sessionDoneHintEnabled = useUIStore((state) => state.sessionDoneHintEnabled);
+  const isStreaming = useSessionTurnActivity(sessionId) !== null;
   const pinnedInWork = useSessionDisplayStore((state) => state.pinnedInWork);
   const projects = useProjectsStore((state) => state.projects);
   const authoritativeProjects = useGlobalSyncStore((state) => state.projects);
@@ -80,6 +84,7 @@ export function HeaderSessionActionsMenuItems({
   const pinBlocksWork = ownsTrackableWork && pinned && !pinnedInWork;
   const canTrackWork = ownsTrackableWork && !pinBlocksWork;
   const workSessionsInWork = canTrackWork ? collectNestedWorkInWork(session, activeSessions) : [];
+  const showDoneHint = sessionDoneHintEnabled && workSessionsInWork.length > 0 && !isStreaming && isDoneSuggested(session);
 
   const restore = async () => {
     const success = await unarchiveSession(session.id);
@@ -98,6 +103,7 @@ export function HeaderSessionActionsMenuItems({
       work={canTrackWork ? {
         inWork: workSessionsInWork.length > 0,
         toggle: () => { void toggleSessionWork(session.id, directory, workSessionsInWork, t); },
+        dismissDoneHint: showDoneHint ? () => { void dismissSessionDoneHint(session.id, directory, t); } : null,
       } : pinBlocksWork ? 'blocked-by-pin' : null}
       projectId={placement.projectId}
       currentWorktree={useSessionUIStore.getState().getWorktreeMetadata(session.id) ?? null}
