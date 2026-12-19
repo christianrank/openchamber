@@ -13,3 +13,10 @@ export const commitsUpTo = (commits: readonly GitLogEntry[], to: GitLogEntry): G
   const listed = commits.filter((commit) => reachable.has(commit.hash));
   return byHash.has(to.hash) ? listed : [to, ...listed];
 };
+
+export const commitsInRange = (commits: readonly GitLogEntry[], from: GitLogEntry, to: GitLogEntry): Set<string> => {
+  const included = new Set(commitsUpTo(commits, to).map((commit) => commit.hash));
+  const base = commits.find((commit) => commit.hash === from.parents[0]);
+  if (base) for (const commit of commitsUpTo(commits, base)) included.delete(commit.hash);
+  return included;
+};

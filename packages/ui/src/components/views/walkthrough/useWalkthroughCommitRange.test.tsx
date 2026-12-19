@@ -140,6 +140,22 @@ test('a new last commit keeps the first one only while it still contains it', as
   await view.unmount();
 });
 
+test('the marked commits are the ones the range diff covers', async () => {
+  const view = await mount();
+  await view.show('feature');
+  expect(view.range().included).toBeUndefined();
+  // The merge brings `side` into the diff, although it was cut before `second`.
+  await view.selectFrom('second');
+  expect([...view.range().included ?? []]).toEqual(['last', 'merge', 'side', 'second']);
+  // `side` is listed between these two, but `second` does not contain it.
+  await view.selectTo('second');
+  await view.selectFrom('first');
+  expect([...view.range().included ?? []]).toEqual(['second', 'first']);
+  await view.selectFrom('second');
+  expect([...view.range().included ?? []]).toEqual(['second']);
+  await view.unmount();
+});
+
 test('each branch gets its last range back, also after the panel closed', async () => {
   const view = await mount();
   await view.show('feature');

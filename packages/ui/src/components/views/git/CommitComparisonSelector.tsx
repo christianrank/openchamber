@@ -29,9 +29,11 @@ interface CommitComparisonSelectorProps {
   onRefresh: () => void;
   mobile?: boolean;
   labels?: CommitPickerLabels;
+  otherEnd?: { hash: string; label: string };
+  rangeHashes?: ReadonlySet<string>;
 }
 
-export function CommitComparisonSelector({ commits, selectedHash, loading, error, onSelect, onRefresh, mobile = false, labels }: CommitComparisonSelectorProps) {
+export function CommitComparisonSelector({ commits, selectedHash, loading, error, onSelect, onRefresh, mobile = false, labels, otherEnd, rangeHashes }: CommitComparisonSelectorProps) {
   const { t } = useI18n();
   const tabletLayout = useTabletLayout();
   const useSheet = mobile && !tabletLayout.enabled;
@@ -74,7 +76,7 @@ export function CommitComparisonSelector({ commits, selectedHash, loading, error
           <CommandEmpty>{t('commitComparison.noCommits')}</CommandEmpty>
           <CommandGroup>
             {open && rankByQuery(commits, search, (commit) => [commit.message, commit.author_name, commit.hash]).map((commit) => (
-              <CommandItem key={commit.hash} value={commit.hash} className={mobile ? 'min-h-11' : undefined} onSelect={() => { onSelect(commit); changeOpen(false); }}>
+              <CommandItem key={commit.hash} value={commit.hash} className={cn(mobile && 'min-h-11', rangeHashes?.has(commit.hash) && 'bg-interactive-selection/40')} onSelect={() => { onSelect(commit); changeOpen(false); }}>
                 <div className="min-w-0 flex-1">
                   <div dir="auto" className="oc-ui-start-align truncate typography-ui-label font-semibold" title={commit.message}>{commit.message}</div>
                   <div className="flex min-w-0 gap-1 typography-meta text-muted-foreground">
@@ -86,6 +88,7 @@ export function CommitComparisonSelector({ commits, selectedHash, loading, error
                     <span className="shrink-0">· {commit.hash.slice(0, 8)}</span>
                   </div>
                 </div>
+                {commit.hash === otherEnd?.hash && <span className="shrink-0 typography-meta text-muted-foreground">{otherEnd.label}</span>}
                 {commit.hash === selectedHash && <Icon name="check" className="size-3.5" />}
               </CommandItem>
             ))}

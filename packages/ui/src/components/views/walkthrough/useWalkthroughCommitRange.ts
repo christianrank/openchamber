@@ -3,7 +3,7 @@ import { useCommitHistory } from '@/hooks/useCommitHistory';
 import type { GitLogEntry } from '@/lib/api/types';
 import type { WalkthroughSource } from '@/lib/walkthrough/types';
 import { useCommitSelectionStore } from '@/stores/useCommitSelectionStore';
-import { commitsUpTo } from './commitRange';
+import { commitsInRange, commitsUpTo } from './commitRange';
 
 type RangeSource = Extract<WalkthroughSource, { kind: 'range' }>;
 
@@ -17,6 +17,7 @@ export function useWalkthroughCommitRange(directory: string | null, branch: stri
   const to = remembered?.to ?? commits[0] ?? null;
   const from = remembered?.from ?? null;
   const fromCommits = useMemo(() => (to ? commitsUpTo(commits, to) : NO_COMMITS), [commits, to]);
+  const included = useMemo(() => (from && to ? commitsInRange(commits, from, to) : undefined), [commits, from, to]);
   const fromHash = from?.hash;
   const toHash = to?.hash;
   const source = useMemo<RangeSource | null>(
@@ -27,6 +28,7 @@ export function useWalkthroughCommitRange(directory: string | null, branch: stri
   return {
     commits,
     fromCommits,
+    included,
     from,
     to,
     source,
