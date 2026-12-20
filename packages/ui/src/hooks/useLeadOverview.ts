@@ -2,7 +2,7 @@ import React from 'react';
 import { create } from 'zustand';
 import { EMPTY_DIGEST_DRAFT, keepDigestItems, type DigestDraft } from '@/components/chat/column/leadDigestDraft';
 import { nodeIdOfLocation, spaceIdOfLocation } from '@/lib/locations/location';
-import type { getLeadDigest } from '@/lib/sessionLead';
+import type { LeadQuestion } from '@/lib/sessionLead';
 import { subscribeOpenchamberEvents } from '@/lib/openchamberEvents';
 import { afterDelay } from '@/lib/timing/afterDelay';
 import { runNextTask } from '@/lib/timing/runNextTask';
@@ -10,9 +10,9 @@ import { useSessionTurnActivity } from '@/sync/global-session-status';
 import { useSessionMessagesSelector } from '@/sync/sync-context';
 import { leadHistory } from '@/sync/message-fold';
 
-const useDrafts = create<ReadonlyMap<string, { draft: DigestDraft; sending: boolean }>>(() => new Map());
+const useDrafts = create<ReadonlyMap<string, { draft: DigestDraft; sending: ReadonlySet<string> | null }>>(() => new Map());
 
-export function saveDraft(owner: string, draft: DigestDraft, sending: boolean) {
+export function saveDraft(owner: string, draft: DigestDraft, sending: ReadonlySet<string> | null) {
   const entries = new Map(useDrafts.getState());
   if (sending || draft.answers.size || draft.suggestions.size || draft.sentAnswers.size || draft.sentSuggestions.size) {
     entries.set(owner, { draft, sending });
@@ -20,15 +20,43 @@ export function saveDraft(owner: string, draft: DigestDraft, sending: boolean) {
   useDrafts.setState(entries, true);
 }
 
-export function useLeadDraft(owner: string, digest: ReturnType<typeof getLeadDigest> | undefined) {
+export function useLeadDraft(owner: string, items: { questions: readonly LeadQuestion[]; suggestions: readonly string[] } | undefined) {
   const entry = useDrafts((state) => state.get(owner));
-  const sending = entry?.sending ?? false;
+  const sendingKeys = entry?.sending ?? null;
+  const sending = sendingKeys !== null;
   const stored = entry?.draft ?? EMPTY_DIGEST_DRAFT;
-  const current = sending || digest === undefined ? stored : keepDigestItems(stored, digest?.questions ?? [], digest?.suggestions ?? []);
+  const current = sending || items === undefined ? stored : keepDigestItems(stored, items.questions, items.suggestions);
   React.useEffect(() => {
-    if (current !== stored && useDrafts.getState().get(owner) === entry) saveDraft(owner, current, false);
+    if (current !== stored && useDrafts.getState().get(owner) === entry) saveDraft(owner, current, null);
   }, [current, stored, entry, owner]);
-  return { current, sending, isSending: () => useDrafts.getState().get(owner)?.sending };
+  return { current, sending, sendingKeys, isSending: () => Boolean(useDrafts.getState().get(owner)?.sending) };
+}
+
+const useQuestionsRequest = create<{ owner: string } | null>(() => null);
+
+export const requestLeadQuestions = (owner: string | null) => useQuestionsRequest.setState(owner === null ? null : { owner }, true);
+
+export function useLeadQuestionsRequest(owner: string, open: () => void) {
+  const latest = React.useRef(open);
+  React.useLayoutEffect(() => { latest.current = open; });
+  React.useEffect(() => useQuestionsRequest.subscribe((request) => { if (request?.owner === owner) latest.current(); }), [owner]);
+}
+
+export function useTakeLeadQuestionsRequest(owner: string, show: () => void) {
+  const latest = React.useRef(show);
+  React.useLayoutEffect(() => { latest.current = show; });
+  React.useLayoutEffect(() => {
+    const take = () => {
+      const request = useQuestionsRequest.getState();
+      if (request?.owner !== owner) return;
+      latest.current();
+      queueMicrotask(() => {
+        if (useQuestionsRequest.getState() === request) useQuestionsRequest.setState(null, true);
+      });
+    };
+    take();
+    return useQuestionsRequest.subscribe(take);
+  }, [owner]);
 }
 
 const subscribe = (notify: () => void) => {

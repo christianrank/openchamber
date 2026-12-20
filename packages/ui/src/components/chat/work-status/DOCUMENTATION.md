@@ -11,6 +11,21 @@ own data fetching and reconciliation; Work status owns its column width.
 
 ## Invariants
 
+- The Lead section shows the open questions and suggestions of the lead that is
+  open, and nothing else. A lead without either has no section. The heading
+  counts questions only, and the suggestions when there is no question. It reads
+  the session record and the loaded replies, never `lead.overview`.
+- Questions and suggestions are answered in the Lead section with the overview's
+  cards, draft and sending rule (`../column/DOCUMENTATION.md`). While answers
+  wait for the last decision, the section says they are not sent and offers Send.
+- What was just sent stays in the Lead section as sent until the lead writes its
+  next digest, so an answer never pulls the rows below it up under the pointer.
+- VS Code has no route that records an answer (`lead.answer`), so a send from
+  there always fails. The Lead section lists the items without controls there
+  and opens the overview on a click.
+- Reordering keeps a section the dialog does not list behind its saved
+  neighbour. Lead is unlisted in every ordinary session, so appending unlisted
+  sections would send it to the bottom on the first drag.
 - The Checks dot owns its blinking subscription, so its clock redraws only the
   dot rather than the section.
 - Loaded-skill rows include disabled installed skills, because a skill loaded

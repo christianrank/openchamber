@@ -4,6 +4,7 @@ import type { I18nKey } from '@/lib/i18n/messages/en';
 
 export const WORK_STATUS_SECTION_IDS = [
   'session',
+  'lead',
   'repository',
   'usage',
   'contextSources',
@@ -19,6 +20,7 @@ export type WorkStatusSectionId = (typeof WORK_STATUS_SECTION_IDS)[number];
 
 export const WORK_STATUS_SECTION_LABEL_KEYS = {
   session: 'chat.workStatus.section.session',
+  lead: 'sessions.sidebar.session.leadMark',
   repository: 'chat.workStatus.section.project',
   usage: 'chat.workStatus.section.usage',
   telemetry: 'chat.workStatus.section.telemetry',
@@ -55,12 +57,12 @@ const DEFAULT_ORDER_WITH_CONTEXT_SOURCES_LAST: readonly WorkStatusPanelSectionId
 ];
 
 const isDefaultOrderWithContextSourcesLast = (order: readonly WorkStatusPanelSectionId[]): boolean => {
-  const placed = order.filter((id) => id !== 'telemetry' && id !== 'workflows' && id !== 'tasks');
+  const placed = order.filter((id) => id !== 'telemetry' && id !== 'workflows' && id !== 'tasks' && id !== 'lead');
   return placed.length === DEFAULT_ORDER_WITH_CONTEXT_SOURCES_LAST.length
     && placed.every((id, index) => id === DEFAULT_ORDER_WITH_CONTEXT_SOURCES_LAST[index]);
 };
 
-const PLACED_AFTER = new Map<WorkStatusSectionId, WorkStatusSectionId>([['tasks', 'subagents']]);
+const PLACED_AFTER = new Map<WorkStatusSectionId, WorkStatusSectionId>([['lead', 'session'], ['tasks', 'subagents']]);
 
 export const sanitizeWorkStatusSectionOrder = (
   value: readonly string[] | null | undefined,
@@ -101,6 +103,18 @@ export const resolveWorkStatusSectionOrder = (
   for (const id of extensionIds) {
     if (!placed.has(id)) order.push(id);
   }
+  return order;
+};
+
+export const keepUnlistedSectionsInPlace = (
+  listed: readonly WorkStatusPanelSectionId[],
+  stored: readonly WorkStatusPanelSectionId[],
+): WorkStatusPanelSectionId[] => {
+  const order = [...listed];
+  stored.forEach((id, index) => {
+    if (order.includes(id)) return;
+    order.splice(index === 0 ? 0 : order.indexOf(stored[index - 1]) + 1, 0, id);
+  });
   return order;
 };
 

@@ -163,6 +163,8 @@ export const getLeadDigest = (session: Pick<Session, 'metadata' | 'parentID'> | 
   return visible;
 };
 
+export const getStoredLeadDigest = (metadata: Metadata | undefined): LeadDigest | undefined => readLead(metadata)?.digest;
+
 const storedLead = (metadata: Metadata) => {
   const namespace = openchamberSchema.safeParse(metadata).data?.openchamber ?? {};
   return { namespace, stored: z.record(z.string(), z.json()).safeParse(namespace.lead).data ?? {} };

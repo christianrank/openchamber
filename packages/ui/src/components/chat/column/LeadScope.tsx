@@ -15,6 +15,7 @@ import { LeadResults } from './LeadResults';
 import { LeadSection } from './LeadSection';
 import { useLeadDate } from './useLeadDate';
 import { directionLabel, leadPresentation } from './leadPresentation';
+import { useTakeLeadQuestionsRequest } from '@/hooks/useLeadOverview';
 import { useDirection, type DirectionPreview, type OverviewState } from './useOverview';
 
 type Selection = 'overview' | 'questions' | 'brief' | { id: string };
@@ -59,7 +60,8 @@ function Directions({ directions, selected, select, list = false, intro }: {
   });
 }
 
-export function LeadScope({ overview, sessionId, directory, onNavigate, count, questions, send, children, news, summaryTab }: {
+export function LeadScope({ owner, overview, sessionId, directory, onNavigate, count, questions, send, children, news, summaryTab }: {
+  owner: string;
   directory: string;
   summaryTab: boolean;
   overview: OverviewState; sessionId: string; onNavigate?: () => void; count: number; news: { text: string; at: number }[];
@@ -71,6 +73,7 @@ export function LeadScope({ overview, sessionId, directory, onNavigate, count, q
   const mobile = useUIStore((state) => state.isMobile);
   const [width, setWidth] = React.useState(244);
   const [selection, select] = React.useState<Selection>('overview');
+  useTakeLeadQuestionsRequest(owner, () => select(count > 0 ? 'questions' : 'overview'));
   const directions = overview.data?.directions ?? [];
   const wide = !mobile && wideEnough;
   const direction = typeof selection === 'object' ? directions.find((item) => item.id === selection.id) : undefined;
