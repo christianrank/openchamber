@@ -55,24 +55,6 @@ export const SessionDoneHintRow: React.FC<SessionDoneHintRowProps> = React.memo(
                 variant="ghost"
                 size="sm"
                 disabled={pending}
-                onClick={() => { void dismissSessionDoneHint(sessionId, directory, t); }}
-                onMouseDown={(event) => event.preventDefault()}
-                className="shrink-0 text-foreground/80 hover:bg-transparent hover:text-foreground"
-              >
-                {t('sessions.sidebar.session.work.dismissDoneHint')}
-              </Button>
-            </span>
-          </TooltipTrigger>
-          <TooltipContent side="top" sideOffset={6}>{t('sessions.sidebar.session.menuHint.dismissDoneHint')}</TooltipContent>
-        </Tooltip>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <span className="inline-flex shrink-0">
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                disabled={pending}
                 onClick={() => { void handleMarkDone(); }}
                 onMouseDown={(event) => event.preventDefault()}
                 className="shrink-0 text-status-success/80 hover:bg-transparent hover:text-status-success"
@@ -82,6 +64,24 @@ export const SessionDoneHintRow: React.FC<SessionDoneHintRowProps> = React.memo(
             </span>
           </TooltipTrigger>
           <TooltipContent side="top" sideOffset={6}>{t('contextTooltips.chat.markDone')}</TooltipContent>
+        </Tooltip>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span className="inline-flex shrink-0">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={pending}
+                onClick={() => { void dismissSessionDoneHint(sessionId, directory, t); }}
+                onMouseDown={(event) => event.preventDefault()}
+                className="shrink-0 text-muted-foreground hover:bg-transparent hover:text-foreground"
+              >
+                {t('sessions.sidebar.session.work.dismissDoneHint')}
+              </Button>
+            </span>
+          </TooltipTrigger>
+          <TooltipContent side="top" sideOffset={6}>{t('sessions.sidebar.session.menuHint.dismissDoneHint')}</TooltipContent>
         </Tooltip>
       </div>
     </div>

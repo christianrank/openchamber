@@ -560,7 +560,7 @@ export function SessionActionsMenuItems({
         <SessionMenuItemHint hint={t('sessions.sidebar.session.menuHint.dismissDoneHint')}>
           <Item onClick={work.dismissDoneHint} className="[&>svg]:me-1">
             <Icon name="close" className="me-1 h-4 w-4" />
-            {t('sessions.sidebar.session.work.dismissDoneHint')}
+            {t('sessions.sidebar.session.menu.dismissDoneHint')}
           </Item>
         </SessionMenuItemHint>
       ) : null}

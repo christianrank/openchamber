@@ -247,8 +247,8 @@ test('offers restore for an archived subsession whose parent is active', async (
   expect(retentionButton()?.textContent).toBe('Restore');
 });
 
-test('offers Dismiss only while the session looks done, and puts it back when saving fails', async () => {
-  const dismissItem = () => [...document.querySelectorAll('button')].find((button) => button.textContent === 'Dismiss');
+test('offers Dismiss “Looks done” only while the session looks done, and puts it back when saving fails', async () => {
+  const dismissItem = () => [...document.querySelectorAll('button')].find((button) => button.textContent === 'Dismiss “Looks done”');
   const inWork = (work: Metadata): Session => ({
     ...session('target'),
     time: { created: 1, updated: 1, idle: 100 },
