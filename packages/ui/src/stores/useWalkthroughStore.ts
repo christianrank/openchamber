@@ -18,6 +18,7 @@ import {
   type WalkthroughTarget,
 } from '@/lib/walkthrough/types';
 import { joinProjectPath } from '@/lib/source-control/projectPath';
+import type { WalkthroughLanguage } from './useWalkthroughLanguageStore';
 
 type WalkthroughEntryStatus = 'idle' | 'loading' | 'generating' | 'ready' | 'error';
 
@@ -88,7 +89,7 @@ interface WalkthroughState {
   entries: Record<string, WalkthroughEntry>;
   requestedTargets: Record<string, WalkthroughTarget>;
   selectedModel: Record<string, string>;
-  selectedLanguage: Record<string, string>;
+  selectedLanguage: Record<string, WalkthroughLanguage>;
 }
 
 interface WalkthroughActions {
@@ -105,8 +106,8 @@ interface WalkthroughActions {
   clearRequestedTarget: (directory: string) => void;
   selectModel: (directory: string, target: WalkthroughTarget, model: string | null) => void;
   getSelectedModel: (directory: string, target: WalkthroughTarget) => string | undefined;
-  selectLanguage: (directory: string, target: WalkthroughTarget, language: string | null) => void;
-  getSelectedLanguage: (directory: string, target: WalkthroughTarget) => string | undefined;
+  selectLanguage: (directory: string, target: WalkthroughTarget, language: WalkthroughLanguage | null) => void;
+  getSelectedLanguage: (directory: string, target: WalkthroughTarget) => WalkthroughLanguage | undefined;
   reset: () => void;
 }
 

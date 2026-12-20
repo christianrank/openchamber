@@ -14,7 +14,10 @@ published pull request snapshots, comment origins and shared diff search.
 
 ## Invariants
 
-- Review controls scope model and language choices to a review. A model selected
+- Review controls scope a model choice to a review. A language choice holds for
+  its review and also becomes the default for reviews with nothing generated
+  yet; **Interface language** is a choice of its own that clears that default.
+  The review keeps its choice when saving the default fails. A model selected
   in the blocker saves a walkthrough-task override and clears the previous
   model's level, preserving the models used for commit messages and recaps.
   It also drops the review's own model choice, which outranks the saved one and
@@ -25,7 +28,9 @@ published pull request snapshots, comment origins and shared diff search.
   precedence over the generated result's model or language, which takes
   precedence over request defaults. Without a walkthrough model override,
   requests use the composer's provider and model; the language defaults to the
-  interface locale.
+  one last picked, or to the interface locale. Where the result on screen is in
+  that default language, the picker marks the default itself, so **Interface
+  language** stays marked on a walkthrough written in it.
 - A selected model requires a callable provider. An unresolved authentication
   list permits no providers, preventing an unusable configured model from
   flashing as selected. Login gaps disable Generate without replacing the
@@ -104,6 +109,13 @@ A previous walkthrough remains readable while another model or language is
 requested. A mismatch banner identifies the fallback so the picker cannot
 misrepresent the prose, and a generation banner makes a long regeneration
 visible beyond the button's change to Cancel.
+
+### Why the last language is remembered and not a separate setting
+
+A reader whose interface and review languages differ picks the same language
+for every new branch and pull request, so the picker itself sets the default.
+A control in Settings would be a second place for the same choice. The model
+differs: a roomier one is picked for a single risky change.
 
 ### Why missing results use Generate and not forced regeneration
 

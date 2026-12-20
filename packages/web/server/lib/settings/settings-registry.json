@@ -815,6 +815,9 @@
     "walkthroughModelVariant": {
       "scope": "profile"
     },
+    "walkthroughLanguage": {
+      "scope": "profile"
+    },
     "fallbackModel": {
       "scope": "profile"
     },

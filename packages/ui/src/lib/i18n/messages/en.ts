@@ -1626,6 +1626,7 @@ export const dict = {
   'walkthrough.scope.branch': 'This branch',
   'walkthrough.scope.selectorAria': 'Select what to review',
   'walkthrough.language.menuLabel': 'Walkthrough language',
+  'walkthrough.language.interface': 'Interface language',
   'walkthrough.missing.language': 'No walkthrough in {requested} yet — showing the one in {shown}.',
   'walkthrough.missing.model': 'No walkthrough from {model} yet — showing the last one generated here.',
   'walkthrough.missing.languageAndModel': 'No walkthrough in this language from this model yet — showing the last one generated here.',

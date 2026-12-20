@@ -1509,6 +1509,7 @@ export const dict = {
   'walkthrough.scope.branch': 'הענף הזה',
   'walkthrough.scope.selectorAria': 'בחר מה לסקור',
   'walkthrough.language.menuLabel': 'שפת הסיור המודרך',
+  'walkthrough.language.interface': 'שפת הממשק',
   'walkthrough.missing.language': 'עדיין אין סיור מודרך ב{requested} — מוצג הסיור ב{shown}.',
   'walkthrough.missing.model': 'עדיין אין סיור מודרך מ-{model} — מוצג האחרון שנוצר כאן.',
   'walkthrough.missing.languageAndModel': 'עדיין אין סיור מודרך בשפה הזו מהמודל הזה — מוצג האחרון שנוצר כאן.',

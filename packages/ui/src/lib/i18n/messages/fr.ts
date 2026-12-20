@@ -1445,6 +1445,7 @@ export const dict: LocaleDictionary = {
   'walkthrough.scope.branch': 'Cette branche',
   'walkthrough.scope.selectorAria': 'Choisir ce qui est examiné',
   'walkthrough.language.menuLabel': 'Langue du parcours',
+  'walkthrough.language.interface': 'Langue de l’interface',
   'walkthrough.missing.language': 'Pas encore de parcours en {requested} — voici celui en {shown}.',
   'walkthrough.missing.model': 'Pas encore de parcours généré par {model} — voici le dernier généré ici.',
   'walkthrough.missing.languageAndModel': 'Pas encore de parcours dans cette langue avec ce modèle — voici le dernier généré ici.',

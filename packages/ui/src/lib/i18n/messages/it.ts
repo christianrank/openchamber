@@ -3695,6 +3695,7 @@ export const dict = {
   'walkthrough.scope.branch': "Questo branch",
   'walkthrough.scope.selectorAria': "Seleziona cosa esaminare",
   'walkthrough.language.menuLabel': "Lingua del percorso guidato",
+  'walkthrough.language.interface': "Lingua dell'interfaccia",
   'walkthrough.missing.language': "Nessun percorso guidato in {requested} per ora — viene mostrato quello in {shown}.",
   'walkthrough.missing.model': "Nessun percorso guidato da {model} per ora — viene mostrato l'ultimo generato qui.",
   'walkthrough.missing.languageAndModel': "Nessun percorso guidato in questa lingua da questo modello per ora — viene mostrato l'ultimo generato qui.",

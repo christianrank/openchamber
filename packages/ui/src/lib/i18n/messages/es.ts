@@ -1617,6 +1617,7 @@ export const dict: Record<I18nKey, string> = {
   "walkthrough.scope.branch": "Esta rama",
   "walkthrough.scope.selectorAria": "Elegir qué revisar",
   "walkthrough.language.menuLabel": "Idioma del recorrido",
+  "walkthrough.language.interface": "Idioma de la interfaz",
   "walkthrough.missing.language": "Aún no hay un recorrido en {requested}: se muestra el de {shown}.",
   "walkthrough.missing.model": "Aún no hay un recorrido de {model}: se muestra el último generado aquí.",
   "walkthrough.missing.languageAndModel": "Aún no hay un recorrido en este idioma con este modelo: se muestra el último generado aquí.",

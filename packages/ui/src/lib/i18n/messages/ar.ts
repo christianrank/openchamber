@@ -1510,6 +1510,7 @@ export const dict: Record<I18nKey, string> = {
   'walkthrough.scope.branch': 'هذا الفرع',
   'walkthrough.scope.selectorAria': 'اختر ما تريد مراجعته',
   'walkthrough.language.menuLabel': 'لغة جولة الشرح',
+  'walkthrough.language.interface': 'لغة الواجهة',
   'walkthrough.missing.language': 'لا توجد جولة شرح بـ{requested} بعد — نعرض الجولة المتاحة بـ{shown}.',
   'walkthrough.missing.model': 'لا توجد جولة شرح من {model} بعد — نعرض آخر جولة أُنشئت هنا.',
   'walkthrough.missing.languageAndModel': 'لا توجد جولة شرح بهذه اللغة من هذا النموذج بعد — نعرض آخر جولة أُنشئت هنا.',

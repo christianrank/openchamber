@@ -1622,6 +1622,7 @@ export const dict: LocaleDictionary = {
   'walkthrough.scope.branch': 'Deze branch',
   'walkthrough.scope.selectorAria': 'Kies wat u wilt beoordelen',
   'walkthrough.language.menuLabel': 'Taal van de rondleiding',
+  'walkthrough.language.interface': 'Taal van de interface',
   'walkthrough.missing.language': 'Nog geen rondleiding in {requested} — de rondleiding in {shown} wordt getoond.',
   'walkthrough.missing.model': 'Nog geen rondleiding van {model} — de laatste die hier is gegenereerd wordt getoond.',
   'walkthrough.missing.languageAndModel': 'Nog geen rondleiding in deze taal van dit model — de laatste die hier is gegenereerd wordt getoond.',

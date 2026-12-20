@@ -1617,6 +1617,7 @@ export const dict: Record<I18nKey, string> = {
   "walkthrough.scope.branch": "Ця гілка",
   "walkthrough.scope.selectorAria": "Обрати, що розбирати",
   "walkthrough.language.menuLabel": "Мова розбору",
+  "walkthrough.language.interface": "Мова інтерфейсу",
   "walkthrough.missing.language": "Розбору мовою {requested} ще немає — показано той, що мовою {shown}.",
   "walkthrough.missing.model": "Розбору від {model} ще немає — показано останній згенерований тут.",
   "walkthrough.missing.languageAndModel": "Розбору цією мовою від цієї моделі ще немає — показано останній згенерований тут.",

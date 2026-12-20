@@ -16,6 +16,7 @@ import { sanitizeWorkStatusHiddenSections, sanitizeWorkStatusSectionOrder } from
 import { useInputHistoryStore } from '@/stores/useInputHistoryStore';
 import { useMessageQueueStore } from '@/stores/messageQueueStore';
 import { STT_PROMPT_MAX_LENGTH, readTranscriptionPrompt, setTranscriptionPrompt } from '@/stores/useTranscriptionPromptStore';
+import { WALKTHROUGH_LANGUAGES, readWalkthroughLanguage, setWalkthroughLanguage, type WalkthroughLanguage } from '@/stores/useWalkthroughLanguageStore';
 import { useUIStore, type DocumentAttachBehavior, type FileEditorKeymap, type ImageExportTarget, type LargeTextPasteBehavior } from '@/stores/useUIStore';
 import { isSessionGoalAuditTimeoutSeconds, isSessionGoalMaxAutoTurns } from '@/lib/sessionGoalTurnLimit';
 import { z } from 'zod';
@@ -505,6 +506,11 @@ export const SETTINGS_REGISTRY = {
   smallModelVariant: field({ scope: 'profile', parse: parseNonEmptyString }),
   walkthroughModelOverride: field({ scope: 'profile', parse: parseNonEmptyString }),
   walkthroughModelVariant: field({ scope: 'profile', parse: parseNonEmptyString }),
+  walkthroughLanguage: field<WalkthroughLanguage>({
+    scope: 'profile',
+    parse: parseOneOf(WALKTHROUGH_LANGUAGES),
+    ui: { read: readWalkthroughLanguage, write: setWalkthroughLanguage, autoSave: false },
+  }),
   fallbackModel: field({ scope: 'profile', parse: parseNonEmptyString }),
   fallbackVariant: field({ scope: 'profile', parse: parseNonEmptyString }),
   accountSwitchProviders: field({ scope: 'profile', parse: parseStringSet }),

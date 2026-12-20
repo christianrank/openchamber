@@ -1623,6 +1623,7 @@ export const dict: Record<I18nKey, string> = {
   'walkthrough.scope.branch': 'このブランチ',
   'walkthrough.scope.selectorAria': 'レビュー対象を選択',
   'walkthrough.language.menuLabel': 'ウォークスルーの言語',
+  'walkthrough.language.interface': 'インターフェース言語',
   'walkthrough.missing.language': '{requested}のウォークスルーはまだありません。{shown}のものを表示しています。',
   'walkthrough.missing.model': '{model} が生成したウォークスルーはまだありません。ここで最後に生成されたものを表示しています。',
   'walkthrough.missing.languageAndModel': 'この言語・このモデルのウォークスルーはまだありません。ここで最後に生成されたものを表示しています。',

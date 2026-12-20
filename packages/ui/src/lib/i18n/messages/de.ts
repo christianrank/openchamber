@@ -3701,6 +3701,7 @@ export const dict = {
   'walkthrough.scope.branch': 'Branch',
   'walkthrough.scope.selectorAria': 'Walkthrough-Bereich auswählen',
   'walkthrough.language.menuLabel': 'Sprache',
+  'walkthrough.language.interface': 'Oberflächensprache',
   'walkthrough.missing.language': 'Noch kein Walkthrough auf {requested} vorhanden — zeige den Walkthrough auf {shown}.',
   'walkthrough.missing.model': 'Noch kein Walkthrough von {model} vorhanden — zeige den zuletzt hier erstellten.',
   'walkthrough.missing.languageAndModel': 'Noch kein Walkthrough auf dieser Sprache von diesem Modell vorhanden — zeige den zuletzt hier erstellten.',
