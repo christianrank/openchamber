@@ -436,6 +436,10 @@
       "scope": "profile",
       "perSurface": true
     },
+    "sidebarGroupWorktreeSessions": {
+      "scope": "profile",
+      "perSurface": true
+    },
     "sidebarWorktreeNameByBranch": {
       "scope": "profile"
     },
@@ -526,6 +530,9 @@
     "showToolFileIcons": {
       "scope": "profile"
     },
+    "mcpSwitchRuntimeOnly": {
+      "scope": "profile"
+    },
     "codeBlockLineWrap": {
       "scope": "profile"
     },
@@ -584,6 +591,9 @@
       "scope": "profile"
     },
     "gitChangesViewMode": {
+      "scope": "profile"
+    },
+    "gitChangesViewModeExplicit": {
       "scope": "profile"
     },
     "gitmojiEnabled": {
@@ -755,6 +765,10 @@
       "scope": "profile",
       "perSurface": true
     },
+    "chatLineHeight": {
+      "scope": "profile",
+      "perSurface": true
+    },
     "terminalFontSize": {
       "scope": "profile",
       "perSurface": true
@@ -822,6 +836,12 @@
     "walkthroughModelVariant": {
       "scope": "profile"
     },
+    "titleModelOverride": {
+      "scope": "profile"
+    },
+    "titleModelVariant": {
+      "scope": "profile"
+    },
     "fallbackModel": {
       "scope": "profile"
     },
@@ -871,10 +891,20 @@
       "scope": "profile"
     },
     "sessionRecapEnabled": {
-      "scope": "profile"
+      "scope": "profile",
+      "surfaces": [
+        "web",
+        "desktop",
+        "mobile"
+      ]
     },
     "sessionSuggestionEnabled": {
-      "scope": "profile"
+      "scope": "profile",
+      "surfaces": [
+        "web",
+        "desktop",
+        "mobile"
+      ]
     },
     "sessionWorkEnabled": {
       "scope": "profile"
@@ -998,6 +1028,9 @@
       ]
     },
     "notifyOnError": {
+      "scope": "profile"
+    },
+    "notifyOnSubagentErrors": {
       "scope": "profile"
     },
     "notifyOnQuestion": {
