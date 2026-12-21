@@ -81,7 +81,8 @@ export function HeaderSessionActionsMenuItems({
   const pinned = isSessionPinnedInMetadata(session);
   const ownsTrackableWork = sessionWorkEnabled && placement.ownsWork && !archived && !session.parentID
     && !isChatDirectoryPath(session.directory);
-  const pinBlocksWork = ownsTrackableWork && pinned && !pinnedInWork;
+  const currentWorktree = useSessionUIStore.getState().getWorktreeMetadata(session.id) ?? null;
+  const pinBlocksWork = ownsTrackableWork && (pinned || currentWorktree?.pinnedAt !== undefined) && !pinnedInWork;
   const canTrackWork = ownsTrackableWork && !pinBlocksWork;
   const workSessionsInWork = canTrackWork ? collectNestedWorkInWork(session, activeSessions) : [];
   const showDoneHint = sessionDoneHintEnabled && workSessionsInWork.length > 0 && !isStreaming && isDoneSuggested(session);
@@ -106,7 +107,7 @@ export function HeaderSessionActionsMenuItems({
         dismissDoneHint: showDoneHint ? () => { void dismissSessionDoneHint(session.id, directory, t); } : null,
       } : pinBlocksWork ? 'blocked-by-pin' : null}
       projectId={placement.projectId}
-      currentWorktree={useSessionUIStore.getState().getWorktreeMetadata(session.id) ?? null}
+      currentWorktree={currentWorktree}
       descendants={[]}
       startWorktreeLoad={startWorktreeLoad}
       folders={placement.folderOwnerKey ? { ownerKey: placement.folderOwnerKey, projectId: placement.projectId } : null}
