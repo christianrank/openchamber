@@ -20,6 +20,7 @@ import { useMinuteTickerNow } from '@/hooks/useDurationTicker';
 import { useI18n } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { useSessionSelector } from '@/sync/live-session-hooks';
+import { useSessionRecordDemand } from '@/sync/use-sync';
 import type { Session } from '@/lib/opencode/model';
 import { useSessionUIStore } from '@/sync/session-ui-store';
 import { requestLeadQuestions, useLeadQuestionsRequest, useLeadVisible } from '@/hooks/useLeadOverview';
@@ -27,6 +28,7 @@ import { LeadQuestions, LeadSuggestions } from './LeadAnswers';
 import { useDigest, useLeadAnswers } from './useLeadAnswers';
 import { LeadTrackRow } from './LeadTrackRow';
 import { useLeadChildren, type LeadChild } from './leadTracks';
+import { CHAT_STRIP_BUTTON_CLASS, chatStripClass } from './chatStrip';
 
 const SectionTitle: React.FC<{ waiting?: boolean; children: React.ReactNode }> = ({ waiting = false, children }) => (
   <h3 className={cn('typography-micro font-medium', waiting ? 'text-status-warning' : 'text-muted-foreground')}>{children}</h3>
@@ -86,11 +88,12 @@ export function LeadDigestRow({ sessionId, directory, compact, visible = true }:
     : null;
 }
 
-const stripButton = 'h-full min-w-0 cursor-pointer px-1.5 text-muted-foreground hover:text-foreground aria-pressed:text-foreground focus-visible:bg-none! focus-visible:underline underline-offset-4';
+const stripButton = CHAT_STRIP_BUTTON_CLASS;
 
 function LeadEntry({ compact, activity, toggle, visible, ...props }: LeadProps & { compact?: boolean; visible: boolean; activity: boolean; toggle: () => void }) {
   const { t } = useI18n();
   const { sessionId, directory, owner } = props;
+  useSessionRecordDemand(sessionId, visible);
   const mobile = useUIStore((state) => state.isMobile);
   const detached = useContextWindowStore((state) => state.detached);
   const workspace = React.useContext(MobileWorkspaceContext);
@@ -115,7 +118,7 @@ function LeadEntry({ compact, activity, toggle, visible, ...props }: LeadProps &
   const needsYou = waiting === 1 ? t('chat.leadDigest.needsYouOne') : t('chat.leadDigest.needsYouMany', { count: waiting });
   return (
     <>
-      <div className={cn('relative z-20 flex min-w-0 shrink-0 items-center justify-between gap-1 px-2.5 typography-meta', mobile ? 'h-9' : 'h-7')}>
+      <div data-chat-strip="" className={chatStripClass(mobile)}>
         <button type="button" data-lead-digest="" aria-expanded={open} onClick={openOverview}
           className={cn(stripButton, 'flex items-center gap-1.5')}>
           <span className="truncate">{t('sessions.sidebar.run.menu.openOverview')}</span>

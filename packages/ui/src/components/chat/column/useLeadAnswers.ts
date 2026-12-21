@@ -7,7 +7,7 @@ import type { Session } from '@/lib/opencode/model';
 import { getRuntimeKey } from '@/lib/runtime-switch';
 import { answeredQuestionKey, getLeadDigest, getStoredLeadDigest, type LeadQuestion, type LeadReply } from '@/lib/sessionLead';
 import { useGlobalSessionsStore } from '@/stores/useGlobalSessionsStore';
-import { useSessionSelector } from '@/sync/live-session-hooks';
+import { useLeadSessionSelector } from '@/sync/live-session-hooks';
 import { dismissLeadSuggestions, sendLeadReply } from '@/sync/session-lead';
 import { sendsOnLastChoice, type DigestDraft, type QuestionDraft } from './leadDigestDraft';
 import { useLeadReplies } from './leadReplies';
@@ -35,7 +35,7 @@ function digestFor(metadata: Session['metadata']) {
 }
 
 export function useDigest(sessionId: string, directory: string, owner: string, active = true) {
-  const metadata = useSessionSelector(active ? sessionId : null, directory, selectMetadata);
+  const metadata = useLeadSessionSelector(active ? sessionId : null, directory, selectMetadata);
   const listed = useGlobalSessionsStore((state) => !active || metadata ? undefined : state.entityById.get(sessionId)?.metadata);
   const digest = active ? digestFor(metadata ?? listed) : null;
   const stored = active ? getStoredLeadDigest(metadata ?? listed) : undefined;
