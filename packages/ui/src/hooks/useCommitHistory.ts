@@ -14,46 +14,49 @@ const NO_COMMITS: GitLogEntry[] = [];
 
 interface CommitHistoryOptions {
   maxCount?: number;
+  /** List the commits of every ref (the branch graph) instead of the branch's own history. */
+  allRefs?: boolean;
   onLoaded?: (key: string, commits: GitLogEntry[]) => void;
 }
 
-export function useCommitHistory(directory: string | null, branch: string | null, enabled: boolean, { maxCount = 50, onLoaded }: CommitHistoryOptions = {}) {
+export function useCommitHistory(directory: string | null, branch: string | null, enabled: boolean, { maxCount = 50, allRefs = false, onLoaded }: CommitHistoryOptions = {}) {
   const { git } = useRuntimeAPIs();
   const { t } = useI18n();
   const runtimeKey = useGitStore((state) => state.runtimeKey);
   const key = commitSelectionKey(directory ?? '', branch, runtimeKey);
+  const historyKey = allRefs ? `graph:${key}` : key;
   const [history, setHistory] = useState<CommitHistory | null>(null);
   const requestId = useRef(0);
   const refresh = useCallback(async () => {
     if (!directory || !enabled) return;
     const id = ++requestId.current;
     const requestRuntime = getRuntimeKey();
-    setHistory((previous) => (previous?.key === key && previous.status === 'ready'
+    setHistory((previous) => (previous?.key === historyKey && previous.status === 'ready'
       ? { ...previous, loadingMore: true }
-      : { key, status: 'loading' }));
+      : { key: historyKey, status: 'loading' }));
     try {
       const to = branch && branch !== 'HEAD' ? `refs/heads/${branch}` : 'HEAD';
       if (!git.getGitLog) {
-        setHistory({ key, status: 'error', message: t('commitComparison.loadError') });
+        setHistory({ key: historyKey, status: 'error', message: t('commitComparison.loadError') });
         return;
       }
-      const result = await git.getGitLog(directory, { maxCount, to });
+      const result = await git.getGitLog(directory, allRefs ? { maxCount, all: true } : { maxCount, to });
       if (requestId.current !== id || getRuntimeKey() !== requestRuntime) return;
       const commits = result.all.slice(0, maxCount);
-      setHistory({ key, status: 'ready', commits });
+      setHistory({ key: historyKey, status: 'ready', commits });
       onLoaded?.(key, commits);
     } catch (error) {
       if (requestId.current !== id || getRuntimeKey() !== requestRuntime) return;
-      setHistory({ key, status: 'error', message: error instanceof Error ? error.message : t('commitComparison.loadError') });
+      setHistory({ key: historyKey, status: 'error', message: error instanceof Error ? error.message : t('commitComparison.loadError') });
     }
-  }, [branch, directory, enabled, git, key, maxCount, onLoaded, t]);
+  }, [allRefs, branch, directory, enabled, git, historyKey, key, maxCount, onLoaded, t]);
 
   useEffect(() => {
     void refresh();
     return () => { requestId.current += 1; };
   }, [refresh]);
 
-  const current = history?.key === key ? history : null;
+  const current = history?.key === historyKey ? history : null;
   return {
     key,
     commits: current?.status === 'ready' ? current.commits : NO_COMMITS,

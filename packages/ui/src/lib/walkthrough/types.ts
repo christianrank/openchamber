@@ -98,6 +98,7 @@ export type WalkthroughStage = 'collecting' | 'asking' | 'retrying' | 'assemblin
 
 export type WalkthroughBlockedReason =
   | 'no-model'
+  | 'trust-required'
   | 'no-provider-login'
   | 'empty-diff'
   | 'only-generated'
@@ -110,6 +111,7 @@ export type WalkthroughBlockedState = WalkthroughBlockedReason | 'server-unsuppo
 export interface WalkthroughReadiness {
   ready: boolean;
   reason?: WalkthroughBlockedReason;
+  directory?: string;
   model?: WalkthroughModel & {
     inputCharBudget?: number;
     contextTokens?: number;
@@ -126,6 +128,7 @@ export interface WalkthroughReadiness {
 export class WalkthroughError extends Error {
   readonly code?: WalkthroughBlockedState | 'invalid-walkthrough' | 'github-not-connected' | 'no-github-remote';
   readonly model?: WalkthroughModel;
+  readonly directory?: string;
   readonly requiredChars?: number;
   readonly availableChars?: number;
 
@@ -134,6 +137,7 @@ export class WalkthroughError extends Error {
     details: {
       code?: WalkthroughError['code'];
       model?: WalkthroughModel;
+      directory?: string;
       requiredChars?: number;
       availableChars?: number;
     } = {}
@@ -142,6 +146,7 @@ export class WalkthroughError extends Error {
     this.name = 'WalkthroughError';
     this.code = details.code;
     this.model = details.model;
+    this.directory = details.directory;
     this.requiredChars = details.requiredChars;
     this.availableChars = details.availableChars;
   }
