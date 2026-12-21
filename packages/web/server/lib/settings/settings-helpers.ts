@@ -19,6 +19,7 @@ import { sanitizeOutboundProxySettings } from './settings-outbound-proxy.js';
 import { sanitizeDictationSettings } from './settings-dictation.js';
 import { sanitizeLanguageSettings } from './settings-language.js';
 import { sanitizeChatEnumSettings, type ChatEnumSettings } from './settings-chat-enums.js';
+import { sanitizeChangesViewSettings, type ChangesViewSettings } from './settings-changes-view.js';
 import { sanitizeMachineSettings } from './settings-machines.js';
 import { keepOmittedBuiltinSections, sanitizeSidebarSections, sanitizeSidebarSettings, type SidebarSection } from './settings-sidebar.js';
 import { sanitizeUsageDisplaySettings, type UsageDisplaySettings } from '../quota/usage-display-settings.js';
@@ -26,6 +27,7 @@ import { sanitizeSessionWorkSettings, sessionWorkResponseFields } from './settin
 import { keepOrderedSessionCostAmounts, sanitizeSessionLimitSettings, type SessionGoalLimitSettings } from './settings-session-limits.js';
 import { mergePersistedProjects, withProjectMembership, type SettingsMergeOptions } from './settings-projects.js';
 import { removeMigratedAttachmentSettings, sanitizeAttachmentSaveMode, type AttachmentSettings } from './attachment-save-mode.js';
+import { sanitizeTypographySettings } from './settings-typography.js';
 
 const settingsDocumentSchema = z.looseObject({});
 export type SettingsDocument = z.infer<typeof settingsDocumentSchema>;
@@ -109,7 +111,7 @@ type BooleanSettingsKey =
   | 'desktopLanAccessEnabled' | 'desktopKeepAwakeEnabled' | 'desktopMinimizeToTrayEnabled' | 'desktopMacMenuBarEnabled'
   | 'desktopLinuxNativeFrame' | 'messageSearchEnabled'
   | 'sidebarKeepWorkInPlace' | 'sidebarKeepPinnedInPlace' | 'sidebarSplitByComputer' | 'sidebarShowChatsSection' | 'sidebarShowWorkSection'
-  | 'sidebarShowPinnedSection' | 'sidebarDetailedZoneRows' | 'sidebarShowSubagentSessions' | 'sidebarShowOtherMachines' | 'sidebarWorktreeNameByBranch'
+  | 'sidebarShowPinnedSection' | 'sidebarDetailedZoneRows' | 'sidebarShowSubagentSessions' | 'sidebarShowOtherMachines' | 'sidebarGroupWorktreeSessions' | 'sidebarWorktreeNameByBranch'
   | 'draftStartersVisible' | 'draftStartersCraftGoalAdded' | 'draftStartersScheduleTaskAdded'
   | 'showReasoningTraces' | 'expandReasoningWhileStreaming'
   | 'codeBlockLineWrap' | 'tableCellWrap' | 'copyMessagesAsPlainText' | 'autoSaveEnabled' | 'fileEditorWrapLines'
@@ -121,12 +123,12 @@ type BooleanSettingsKey =
   | 'sessionWorkEnabled' | 'sessionWorkIncludesPinned' | 'sessionDoneHintEnabled' | 'sessionReviewOfferEnabled' | 'sessionGoalEnabled' | 'sessionGoalDefaultBudgetEnabled' | 'sessionCostAlertsEnabled'
   | 'collapsibleThinkingBlocks' | 'showTextJustificationActivity' | 'showDeletionDialog' | 'nativeNotificationsEnabled'
   | 'suppressMobilePushWhileDesktopActive'
-  | 'notifyOnSubtasks' | 'notifyOnCompletion' | 'notifyOnWorkDone' | 'notifyOnWaitingOnYou' | 'notifyOnPullRequests' | 'notifyOnError' | 'notifyOnQuestion'
+  | 'notifyOnSubtasks' | 'notifyOnCompletion' | 'notifyOnWorkDone' | 'notifyOnWaitingOnYou' | 'notifyOnPullRequests' | 'notifyOnError' | 'notifyOnSubagentErrors' | 'notifyOnQuestion'
   | 'summarizeLastMessage' | 'autoDeleteEnabled' | 'sessionRetentionOnlyArchived' | 'sessionRetentionIncludeInWork'
   | 'mergedWorktreeCleanupEnabled' | 'worktreeArchiveOnDoneEnabled' | 'smallModelUseDefault' | 'autoCreateWorktree'
   | 'gitmojiEnabled' | 'defaultFileViewerPreview' | 'inputSpellcheckEnabled' | 'enterToSend' | 'enterToSendConfigured'
   | 'mobileReturnKeySends' | 'showOpenCodeUpdateNotifications' | 'useGlobalOpenCodeService' | 'agentWebToolEnabled' | 'isolatedSpacesEnabled' | 'autoIncludesLocal'
-  | 'showToolFileIcons' | 'showTurnChangedFiles' | 'keepEarlierReplies' | 'keepStepNotes' | 'expandAllSteps' | 'collapsibleUserMessages' | 'stickyUserHeader'
+  | 'showToolFileIcons' | 'mcpSwitchRuntimeOnly' | 'showTurnChangedFiles' | 'keepEarlierReplies' | 'keepStepNotes' | 'expandAllSteps' | 'collapsibleUserMessages' | 'stickyUserHeader'
   | 'promptNavigatorEnabled' | 'wideChatLayoutEnabled' | 'showSplitAssistantMessageActions' | 'directoryShowHidden'
   | 'filesViewShowGitignored' | 'reportUsage' | 'responseStyleEnabled' | 'dictationEnabled' | 'dictationAutoSend'
   | 'sttCorrectTranscript' | (typeof ACCEPTED_BOOLEAN_KEYS)[number];
@@ -146,12 +148,12 @@ type StringSettingsKey =
 type ClearableStringSettingsKey =
   | 'managedRemoteTunnelHostname' | 'managedRemoteTunnelSelectedPresetId' | 'defaultModel' | 'defaultVariant'
   | 'defaultAgent' | 'smallModelOverride' | 'smallModelVariant' | 'walkthroughModelOverride' | 'walkthroughModelVariant'
-  | 'fallbackModel' | 'fallbackVariant' | 'defaultGitIdentityId' | 'zenModel' | 'chatsDefaultModel' | 'chatsDefaultVariant' | 'chatsDefaultAgent';
+  | 'titleModelOverride' | 'titleModelVariant' | 'fallbackModel' | 'fallbackVariant' | 'defaultGitIdentityId' | 'zenModel' | 'chatsDefaultModel' | 'chatsDefaultVariant' | 'chatsDefaultAgent';
 
 type NumberSettingsKey =
   | 'inputHistoryLimit' | 'sidebarSessionBatchSize' | 'liveBrowserTabLimit' | 'sessionGoalMaxAutoTurns'
   | 'sessionGoalDefaultBudget' | 'sessionCostWarnThreshold' | 'sessionCostCriticalThreshold' | 'sessionWorkAutoDoneDays' | 'summaryThreshold' | 'summaryLength' | 'maxLastMessageLength' | 'autoDeleteAfterDays' | 'nodeAgentSlots'
-  | 'tunnelSessionTtlMs' | 'tunnelHttpsPort' | 'fontSize' | 'chatFontSize' | 'terminalFontSize' | 'editorFontSize'
+  | 'tunnelSessionTtlMs' | 'tunnelHttpsPort' | 'fontSize' | 'chatFontSize' | 'chatLineHeight' | 'terminalFontSize' | 'editorFontSize'
   | 'padding' | 'cornerRadius' | 'inputBarOffset';
 
 type StringArraySettingsKey =
@@ -180,7 +182,7 @@ export type SanitizedSettings = Partial<Record<BooleanSettingsKey, boolean>>
   & Partial<Record<NumberSettingsKey, number>>
   & Partial<Record<StringArraySettingsKey, string[]>>
   & UsageDisplaySettings & AttachmentSettings
-  & ChatEnumSettings
+  & ChatEnumSettings & ChangesViewSettings
   & SessionGoalLimitSettings
   & {
     themeVariant?: 'light' | 'dark';
@@ -224,7 +226,6 @@ export type SanitizedSettings = Partial<Record<BooleanSettingsKey, boolean>>
     recentEfforts?: Record<string, string[]>;
     lastUsedEfforts?: Record<string, string | null>;
     diffLayoutPreference?: 'dynamic' | 'inline' | 'side-by-side';
-    gitChangesViewMode?: 'flat' | 'tree';
     toolJsonViewMode?: 'summary' | 'formatted' | 'raw';
     skillCatalogs?: NonNullable<ReturnType<Normalization['sanitizeSkillCatalogs']>>;
     usageSelectedModels?: Record<string, string[]>;
@@ -569,7 +570,7 @@ export const createSettingsHelpers = (dependencies: SettingsHelpersDependencies)
     }
     for (const key of [
       'sidebarShowChatsSection', 'sidebarShowWorkSection', 'sidebarShowPinnedSection',
-      'sidebarDetailedZoneRows', 'sidebarShowSubagentSessions', 'sidebarShowOtherMachines',
+      'sidebarDetailedZoneRows', 'sidebarShowSubagentSessions', 'sidebarShowOtherMachines', 'sidebarGroupWorktreeSessions',
     ] as const) {
       if (isBoolean(candidate[key])) result[key] = candidate[key];
     }
@@ -747,7 +748,7 @@ export const createSettingsHelpers = (dependencies: SettingsHelpersDependencies)
       }
     }
     const notificationFlags = [
-      'notifyOnSubtasks', 'notifyOnCompletion', 'notifyOnPullRequests',
+      'notifyOnSubtasks', 'notifyOnCompletion', 'notifyOnPullRequests', 'notifyOnSubagentErrors',
       'notifyOnWorkDone', 'notifyOnWaitingOnYou', 'suppressMobilePushWhileDesktopActive',
     ] as const;
     for (const key of notificationFlags) {
@@ -881,7 +882,7 @@ export const createSettingsHelpers = (dependencies: SettingsHelpersDependencies)
     if (candidate.walkthroughModelVariant !== undefined) {
       result.walkthroughModelVariant = asNonEmptyString(candidate.walkthroughModelVariant) ?? undefined;
     }
-    for (const key of ['fallbackModel', 'fallbackVariant', 'chatsDefaultModel', 'chatsDefaultVariant', 'chatsDefaultAgent'] as const) {
+    for (const key of ['titleModelOverride', 'titleModelVariant', 'fallbackModel', 'fallbackVariant', 'chatsDefaultModel', 'chatsDefaultVariant', 'chatsDefaultAgent'] as const) {
       const value = z.string().trim().safeParse(candidate[key]);
       if (value.success) result[key] = value.data.length > 0 ? value.data : undefined;
     }
@@ -935,7 +936,7 @@ export const createSettingsHelpers = (dependencies: SettingsHelpersDependencies)
       result.mobileReturnKeySends = candidate.mobileReturnKeySends;
     }
     for (const key of ['showOpenCodeUpdateNotifications', 'keepModelOnAgentSwitch', 'snippetPickerEnabled', 'useGlobalOpenCodeService', 'agentWebToolEnabled', 'autoIncludesLocal', 'diffWrapLines', 'diffHideWhitespace', 'referencePreviewNewestFirst', 'referencePreviewCollapseDescription',
-      'showToolFileIcons', 'showTurnChangedFiles', 'keepStepNotes', 'expandAllSteps'] as const) {
+      'showToolFileIcons', 'showTurnChangedFiles', 'keepStepNotes', 'expandAllSteps', 'mcpSwitchRuntimeOnly'] as const) {
       if (isBoolean(candidate[key])) result[key] = candidate[key];
     }
     if (isString(candidate.browserProvider) && candidate.browserProvider.trim()) {
@@ -1018,18 +1019,7 @@ export const createSettingsHelpers = (dependencies: SettingsHelpersDependencies)
     if (isBoolean(candidate.showSplitAssistantMessageActions)) {
       result.showSplitAssistantMessageActions = candidate.showSplitAssistantMessageActions;
     }
-    if (isNumber(candidate.fontSize) && Number.isFinite(candidate.fontSize)) {
-      result.fontSize = Math.max(50, Math.min(200, Math.round(candidate.fontSize)));
-    }
-    if (isFiniteNumber(candidate.chatFontSize)) {
-      result.chatFontSize = Math.max(50, Math.min(200, Math.round(candidate.chatFontSize)));
-    }
-    if (isNumber(candidate.terminalFontSize) && Number.isFinite(candidate.terminalFontSize)) {
-      result.terminalFontSize = Math.max(9, Math.min(52, Math.round(candidate.terminalFontSize)));
-    }
-    if (isNumber(candidate.editorFontSize) && Number.isFinite(candidate.editorFontSize)) {
-      result.editorFontSize = Math.max(9, Math.min(32, Math.round(candidate.editorFontSize)));
-    }
+    Object.assign(result, sanitizeTypographySettings(candidate));
     if (isString(candidate.terminalShell)) {
       const shell = candidate.terminalShell.trim().toLowerCase();
       if (TERMINAL_SHELL_VALUES.has(shell)) result.terminalShell = shell;
@@ -1106,12 +1096,7 @@ export const createSettingsHelpers = (dependencies: SettingsHelpersDependencies)
         result.diffLayoutPreference = mode;
       }
     }
-    if (isString(candidate.gitChangesViewMode)) {
-      const mode = candidate.gitChangesViewMode.trim();
-      if (mode === 'flat' || mode === 'tree') {
-        result.gitChangesViewMode = mode;
-      }
-    }
+    Object.assign(result, sanitizeChangesViewSettings(candidate));
     if (isString(candidate.toolJsonViewMode)) {
       const mode = candidate.toolJsonViewMode.trim();
       if (mode === 'summary' || mode === 'formatted' || mode === 'raw') {
