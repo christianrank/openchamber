@@ -14,7 +14,6 @@ const NO_COMMITS: GitLogEntry[] = [];
 
 interface CommitHistoryOptions {
   maxCount?: number;
-  /** List the commits of every ref (the branch graph) instead of the branch's own history. */
   allRefs?: boolean;
   onLoaded?: (key: string, commits: GitLogEntry[]) => void;
 }
