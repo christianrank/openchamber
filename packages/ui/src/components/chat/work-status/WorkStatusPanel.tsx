@@ -173,7 +173,7 @@ export const WorkStatusPanel: React.FC<Props> = ({ sessionId, directory, visible
             type="button"
             aria-label={t('chat.workStatus.sections.open')}
             onClick={() => setSectionsDialogOpen(true)}
-            className={cn('absolute z-10 inline-flex h-6 items-center rounded px-1 text-muted-foreground transition-colors hover:text-foreground', overlay ? 'inset-e-3 top-3.5' : 'inset-e-4 top-[1.0625rem]')}
+            className={cn('absolute z-10 inline-flex h-6 items-center rounded px-1 text-muted-foreground transition-colors hover:text-foreground', overlay ? 'inset-e-3 top-3.5' : atEdge ? 'inset-e-2.5 top-[0.3125rem]' : 'inset-e-4 top-[1.0625rem]')}
           >
             <Icon name="list-settings" className="size-[0.8125rem]" />
           </button>
@@ -188,7 +188,7 @@ export const WorkStatusPanel: React.FC<Props> = ({ sessionId, directory, visible
         onScroll={handleScroll}
         size={24}
         surface={scrollSurface}
-        className={cn('oc-hide-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-hidden [&>section:first-child>:first-child]:pe-7', overlay ? 'p-2' : 'p-3')}
+        className={cn('oc-hide-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-hidden [&>section:first-child>:first-child]:pe-7', overlay ? 'p-2' : atEdge ? 'mb-2 ps-0.5 pe-1.5' : 'p-3')}
       >
         <WorkStatusSectionList
           sessionId={sessionId}

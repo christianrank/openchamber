@@ -279,11 +279,17 @@ the placement above: inside the chat frame, so an open right zone sits after
 it. With `edge`, `MainLayout` mounts the host after the right zone instead
 (`setWorkStatusEdgeHost`), so the order along the line is chat, right zone,
 Work status, and the column reaches the full height beside the bottom zone.
-The column looks the same in both placements: its section cards stand free, here
-on the window background (`.oc-workspace`) and not on the chat's. Its width stays
-`WORK_STATUS_COLUMN_WIDTH`, so the room tests, the width pin and the right zone's
-drag limit are the same in both placements; only the order differs. With the rail
-docked on the right, the column sits beside the rail. A detached context panel
+The section cards stand free here, on the window background (`.oc-workspace`) and
+not on the chat's, so they line up with the panels beside them. The first card
+starts flush with the top of the chat frame and the right zone's card. The cards
+sit 8px after the right zone, the gap between chat and right zone: 6px are the
+zone's own end gutter, which stays while the zone is closed, and 2px are the
+column's padding. They end 6px before the rail or the window edge, and the scroll
+area ends 8px above the bottom, level with the other panels. Inside the chat
+frame the column keeps its 12px padding on every side. Its width stays
+`WORK_STATUS_COLUMN_WIDTH` in both placements, so the cards are wider at the edge
+and the room tests, the width pin and the right zone's drag limit are the same.
+With the rail docked on the right, the column sits beside the rail. A detached context panel
 leaves no right zone here, so the frame keeps the column whatever the setting.
 VS Code (`VSCodeLayout`, inline beside the chat or overlay) and the phone (no
 card) do not read the setting.
