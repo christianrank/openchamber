@@ -123,6 +123,14 @@ export const isWorkStatusSectionVisible = (
   id: WorkStatusPanelSectionId,
 ): boolean => !hidden?.includes(id);
 
+export const mergedPrimarySection = (visibleOrder: readonly WorkStatusPanelSectionId[]): 'session' | 'repository' | null => {
+  const order = visibleOrder.filter((id) => id !== 'lead');
+  const session = order.indexOf('session');
+  const repository = order.indexOf('repository');
+  if (session === -1 || repository === -1 || Math.abs(session - repository) !== 1) return null;
+  return session < repository ? 'session' : 'repository';
+};
+
 export const areAllWorkStatusSectionsHidden = (
   hidden: readonly string[] | null | undefined,
   extensionIds: readonly ExtensionSectionId[] = [],

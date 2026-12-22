@@ -2,6 +2,7 @@ import React from 'react';
 
 import { WorkStatusGoalRow } from './WorkStatusGoalRow';
 import { WorkStatusLeadSection } from './WorkStatusLeadSection';
+import { WorkStatusSettleKeyContext } from './settleContext';
 import { WorkStatusPrimaryGroup } from './WorkStatusPrimaryGroup';
 import { WorkStatusUsageSection } from './WorkStatusUsageSection';
 import { WorkStatusTelemetrySection } from './WorkStatusTelemetrySection';
@@ -15,7 +16,7 @@ import { WorkStatusExtensionSection } from './WorkStatusExtensionSection';
 import { useSessionRecordDemand } from '@/sync/use-sync';
 import { GuestMachine } from '@/lib/guests/GuestMachine';
 import { nodeIdOfLocation } from '@/lib/locations/location';
-import { isExtensionSectionId, isWorkStatusSectionVisible, type WorkStatusSectionId } from './sections';
+import { isExtensionSectionId, isWorkStatusSectionVisible, mergedPrimarySection, type WorkStatusSectionId } from './sections';
 import type { WorkStatusSectionLayout } from './useWorkStatusSectionLayout';
 
 export const WorkStatusSectionList: React.FC<{
@@ -41,23 +42,29 @@ export const WorkStatusSectionList: React.FC<{
     contextSources: <WorkStatusContextSection sessionId={sessionId} directory={directory} visible={visible} />,
   } satisfies Record<Exclude<WorkStatusSectionId, 'session' | 'repository'>, React.ReactNode>;
 
+  const showRepository = repositoryEnabled && sectionVisible('repository');
+  const mergedAt = mergedPrimarySection(sectionOrder.filter((id) => (id === 'repository' ? showRepository : sectionVisible(id))));
+
   return (
-    <WorkStatusPrimaryGroup
-      sessionId={sessionId}
-      directory={directory}
-      showSession={sectionVisible('session')}
-      showRepository={repositoryEnabled && sectionVisible('repository')}
-      goalRow={<WorkStatusGoalRow sessionId={sessionId} directory={directory} />}
-    >
-      {(primary) => sectionOrder.map((id) => {
-        if (!sectionVisible(id)) return null;
-        if (isExtensionSectionId(id)) {
-          const guest = extensionSections.byId.get(id);
-          if (!guest) return null;
-          return <WorkStatusExtensionSection key={id} guest={guest} directory={directory} sessionId={sessionId} />;
-        }
-        return <React.Fragment key={id}>{id === 'session' || id === 'repository' ? primary[id] : secondarySections[id]}</React.Fragment>;
-      })}
-    </WorkStatusPrimaryGroup>
+    <WorkStatusSettleKeyContext.Provider value={visible ? sessionId ?? '' : null}>
+      <WorkStatusPrimaryGroup
+        sessionId={sessionId}
+        directory={directory}
+        showSession={sectionVisible('session')}
+        showRepository={showRepository}
+        mergedAt={mergedAt}
+        goalRow={<WorkStatusGoalRow sessionId={sessionId} directory={directory} />}
+      >
+        {(primary) => sectionOrder.map((id) => {
+          if (!sectionVisible(id)) return null;
+          if (isExtensionSectionId(id)) {
+            const guest = extensionSections.byId.get(id);
+            if (!guest) return null;
+            return <WorkStatusExtensionSection key={id} guest={guest} directory={directory} sessionId={sessionId} />;
+          }
+          return <React.Fragment key={id}>{id === 'session' || id === 'repository' ? primary[id] : secondarySections[id]}</React.Fragment>;
+        })}
+      </WorkStatusPrimaryGroup>
+    </WorkStatusSettleKeyContext.Provider>
   );
 };

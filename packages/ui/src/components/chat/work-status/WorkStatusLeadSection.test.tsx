@@ -222,6 +222,46 @@ test('the section and the overview hold one draft, and what is being sent cannot
   }
 });
 
+test('the overview row opens the questions page, fresh or from another page, and Back returns to the overview', async () => {
+  const { LeadDigestRow } = await import('../column/LeadDigestRow');
+  const { useContextWindowStore } = await import('@/lib/contextWindow/store');
+  const detached = useContextWindowStore.getState().detached;
+  useContextWindowStore.setState({ detached: true });
+  const complete = 'complete';
+  const direction = {
+    id: 'docs', title: 'Docs', state: 'active', goal: null, line: '', closedAt: null, updatedAt: 1, sessions: [], results: [], poolIds: [],
+    stats: {
+      agents: 0, activeAgents: 0, activeMs: 0, tokens: 0, cost: 0,
+      coverage: { agents: complete, activeAgents: complete, activeMs: complete, tokens: complete, cost: complete },
+    },
+  };
+  respond = () => Response.json({ ...emptyOverview, directions: [direction] });
+  const inOverview = (selector: string) => surfaceRoot('overview')?.querySelector<HTMLElement>(selector) ?? null;
+  const back = () => inOverview('button:has(> bdi)');
+  try {
+    await setSession(lead(digest({ questions: [question('a')] })));
+    await render(<LeadDigestRow sessionId={sessionId} directory={directory} />);
+    await openOverview();
+    await until(() => back() !== null);
+    expect([state('overview', 'a'), inOverview('[data-lead-direction]')]).toEqual(['open', null]);
+    await act(async () => back()?.click());
+    await until(() => inOverview('[data-lead-direction="docs"]') !== null);
+    expect(back()).toBeNull();
+
+    await act(async () => inOverview('[data-lead-direction="docs"]')?.click());
+    await until(() => back() !== null);
+    expect(state('overview', 'a')).toBe('gone');
+    await openOverview();
+    await until(() => state('overview', 'a') === 'open');
+    expect(inOverview('[data-lead-direction]')).toBeNull();
+    await act(async () => back()?.click());
+    await until(() => inOverview('[data-lead-direction="docs"]') !== null);
+    expect(back()).toBeNull();
+  } finally {
+    useContextWindowStore.setState({ detached });
+  }
+});
+
 test('what was sent here stays as sent until the lead writes its next digest', async () => {
   const asked = digest({ questions: [question('c')], suggestions: ['Keep the changelog short'] });
   await setSession(lead(asked));

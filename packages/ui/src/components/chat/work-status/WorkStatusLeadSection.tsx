@@ -17,6 +17,7 @@ import { useReportWorkStatusPresence } from './presenceContext';
 import { WorkStatusTouchContext } from './touchContext';
 
 const SECTION_ID = 'lead';
+const DESKTOP_BOXES_CLASS = 'pb-1 [--oc-tile-tone:var(--oc-tile-inset-tone)] [&_.oc-box]:rounded-lg! [&_.oc-box]:px-2!';
 
 const Rows: React.FC<{ answers: LeadAnswers; now: number; onOpen: () => void }> = ({ answers, now, onOpen }) => {
   const { t } = useI18n();
@@ -57,7 +58,7 @@ const Cards: React.FC<{ answers: LeadAnswers; now: number; onOpen: () => void }>
   const hasQuestions = answers.openQuestions.length + sent.length > 0;
   return (
     <>
-      <div className={cn('flex flex-col gap-2', touch && 'p-1.5')}>
+      <div className={cn('flex flex-col gap-2', touch ? 'p-1.5' : DESKTOP_BOXES_CLASS)}>
         {hasQuestions ? <LeadQuestions answers={answers} sent={sent} childrenById={childrenById} now={now} /> : null}
         {answers.currentSuggestions.length > 0 ? (
           <div className="oc-box flex flex-col gap-1.5">
@@ -66,7 +67,7 @@ const Cards: React.FC<{ answers: LeadAnswers; now: number; onOpen: () => void }>
           </div>
         ) : null}
         {answers.staged > 0 ? (
-          <div className="flex items-center justify-between gap-2 ps-3" data-lead-section-unsent="">
+          <div className={cn('flex items-center justify-between gap-2', touch ? 'ps-3' : 'ps-2')} data-lead-section-unsent="">
             <span className="typography-meta text-status-warning">{t('chat.sharePage.status.draft')}</span>
             <Button size="sm" className="shrink-0" disabled={answers.sending} onClick={answers.sendStaged}>{t('chat.leadDigest.send')}</Button>
           </div>

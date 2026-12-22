@@ -5,6 +5,7 @@ import {
   areAllWorkStatusSectionsHidden,
   getWorkStatusPanelPresentation,
   isWorkStatusSectionVisible,
+  mergedPrimarySection,
   resolveWorkStatusSectionOrder,
   sanitizeWorkStatusHiddenSections,
   sanitizeWorkStatusSectionOrder,
@@ -66,6 +67,14 @@ describe('isWorkStatusSectionVisible', () => {
     expect(isWorkStatusSectionVisible(['usage'], 'usage')).toBe(false);
     expect(isWorkStatusSectionVisible(['usage'], 'mcp')).toBe(true);
   });
+});
+
+test('Session and Project share one card when neighbours, and Lead between them does not split it', () => {
+  expect(mergedPrimarySection(resolveWorkStatusSectionOrder(null, []))).toBe('session');
+  expect(mergedPrimarySection(resolveWorkStatusSectionOrder(null, [], ['lead']))).toBe('session');
+  expect(mergedPrimarySection(['mcp', 'repository', 'session', 'lead'])).toBe('repository');
+  expect(mergedPrimarySection(['session', 'lead', 'usage', 'repository'])).toBeNull();
+  expect(mergedPrimarySection(['session', 'lead'])).toBeNull();
 });
 
 describe('areAllWorkStatusSectionsHidden', () => {
