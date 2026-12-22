@@ -5,7 +5,6 @@ import {
   areAllWorkStatusSectionsHidden,
   getWorkStatusPanelPresentation,
   isWorkStatusSectionVisible,
-  mergedPrimarySection,
   resolveWorkStatusSectionOrder,
   sanitizeWorkStatusHiddenSections,
   sanitizeWorkStatusSectionOrder,
@@ -20,27 +19,27 @@ describe('section registry', () => {
 
   test('preserves chosen positions and appends missing sections once', () => {
     const order = sanitizeWorkStatusSectionOrder(['pinned', 'repository', 'pinned', 'obsolete', 'session']);
-    expect(order).toEqual(['pinned', 'repository', 'session', 'lead', 'usage', 'contextSources', 'telemetry', 'subagents', 'tasks', 'workflows', 'mcp']);
+    expect(order).toEqual(['lead', 'pinned', 'repository', 'session', 'usage', 'contextSources', 'telemetry', 'subagents', 'tasks', 'workflows', 'mcp']);
     // Tasks, added later, goes after Subagents wherever the user put it.
     expect(sanitizeWorkStatusSectionOrder(['subagents', 'session', 'repository', 'usage', 'contextSources', 'telemetry', 'workflows', 'mcp', 'pinned']))
-      .toEqual(['subagents', 'tasks', 'session', 'lead', 'repository', 'usage', 'contextSources', 'telemetry', 'workflows', 'mcp', 'pinned']);
+      .toEqual(['lead', 'subagents', 'tasks', 'session', 'repository', 'usage', 'contextSources', 'telemetry', 'workflows', 'mcp', 'pinned']);
     expect(sanitizeWorkStatusSectionOrder(JSON.parse(JSON.stringify(order)))).toEqual(order);
   });
 
   test('a saved old default follows Context sources up, however the later sections were appended', () => {
     const moved = ['session', 'repository', 'usage', 'contextSources', 'telemetry', 'subagents', 'workflows', 'mcp', 'pinned'];
     const savedDefault = ['session', 'repository', 'usage', 'telemetry', 'subagents', 'workflows', 'mcp', 'pinned', 'contextSources'];
-    const withLater = (order: string[]) => order.flatMap((id) => (id === 'subagents' ? ['subagents', 'tasks'] : id === 'session' ? ['session', 'lead'] : [id]));
+    const withLater = (order: string[]) => ['lead', ...order.flatMap((id) => (id === 'subagents' ? ['subagents', 'tasks'] : [id]))];
     expect(sanitizeWorkStatusSectionOrder(savedDefault, false)).toEqual(withLater(moved));
     expect(sanitizeWorkStatusSectionOrder(withLater(moved), false)).toEqual(withLater(moved));
     expect(sanitizeWorkStatusSectionOrder(['session', 'repository', 'usage', 'subagents', 'mcp', 'pinned', 'contextSources', 'telemetry', 'workflows'], false))
-      .toEqual(['session', 'lead', 'repository', 'usage', 'contextSources', 'subagents', 'tasks', 'mcp', 'pinned', 'telemetry', 'workflows']);
+      .toEqual(['lead', 'session', 'repository', 'usage', 'contextSources', 'subagents', 'tasks', 'mcp', 'pinned', 'telemetry', 'workflows']);
   });
 
   test('an arranged order keeps Context sources where it is', () => {
     const savedDefault = ['session', 'repository', 'usage', 'telemetry', 'subagents', 'workflows', 'mcp', 'pinned', 'contextSources'];
     const custom = ['repository', 'session', 'usage', 'telemetry', 'subagents', 'workflows', 'mcp', 'pinned', 'contextSources'];
-    const withLater = (order: string[]) => order.flatMap((id) => (id === 'subagents' ? ['subagents', 'tasks'] : id === 'session' ? ['session', 'lead'] : [id]));
+    const withLater = (order: string[]) => ['lead', ...order.flatMap((id) => (id === 'subagents' ? ['subagents', 'tasks'] : [id]))];
     expect(sanitizeWorkStatusSectionOrder(savedDefault)).toEqual(withLater(savedDefault));
     expect(sanitizeWorkStatusSectionOrder(custom, false)).toEqual(withLater(custom));
     expect(sanitizeWorkStatusSectionOrder([...savedDefault, 'ext:git-graph'], false)).toEqual(withLater([...savedDefault, 'ext:git-graph']));
@@ -67,14 +66,6 @@ describe('isWorkStatusSectionVisible', () => {
     expect(isWorkStatusSectionVisible(['usage'], 'usage')).toBe(false);
     expect(isWorkStatusSectionVisible(['usage'], 'mcp')).toBe(true);
   });
-});
-
-test('Session and Project share one card when neighbours, and Lead between them does not split it', () => {
-  expect(mergedPrimarySection(resolveWorkStatusSectionOrder(null, []))).toBe('session');
-  expect(mergedPrimarySection(resolveWorkStatusSectionOrder(null, [], ['lead']))).toBe('session');
-  expect(mergedPrimarySection(['mcp', 'repository', 'session', 'lead'])).toBe('repository');
-  expect(mergedPrimarySection(['session', 'lead', 'usage', 'repository'])).toBeNull();
-  expect(mergedPrimarySection(['session', 'lead'])).toBeNull();
 });
 
 describe('areAllWorkStatusSectionsHidden', () => {
@@ -176,14 +167,14 @@ describe('sanitizeWorkStatusHiddenSections', () => {
 describe('extension sections', () => {
   test('saved extension ids survive sanitizing, even before the catalog loads', () => {
     const order = sanitizeWorkStatusSectionOrder(['ext:git-graph', 'session', 'ext:Bad', 'ext:', 'plugin:x']);
-    expect(order.slice(0, 2)).toEqual(['ext:git-graph', 'session']);
+    expect(order.slice(0, 3)).toEqual(['lead', 'ext:git-graph', 'session']);
     expect(order).not.toContain('ext:Bad');
     expect(sanitizeWorkStatusHiddenSections(['ext:git-graph', 'ext:../x', 'mcp'])).toEqual(['ext:git-graph', 'mcp']);
   });
 
   test('the shown order skips unavailable extensions and appends new ones', () => {
     const shown = resolveWorkStatusSectionOrder(['ext:gone', 'ext:git-graph', 'mcp', 'session'], ['ext:git-graph', 'ext:fresh']);
-    expect(shown.slice(0, 3)).toEqual(['ext:git-graph', 'mcp', 'session']);
+    expect(shown.slice(0, 4)).toEqual(['lead', 'ext:git-graph', 'mcp', 'session']);
     expect(shown).not.toContain('ext:gone');
     expect(shown.at(-1)).toBe('ext:fresh');
     expect(resolveWorkStatusSectionOrder(undefined, [])).toEqual([...WORK_STATUS_SECTION_IDS]);

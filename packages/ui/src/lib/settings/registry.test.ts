@@ -341,7 +341,7 @@ describe('settings registry', () => {
     try {
       useUIStore.getState().setWorkStatusSectionOrder(['mcp', 'repository', 'session']);
       const order = useUIStore.getState().workStatusSectionOrder;
-      expect(order.slice(0, 3)).toEqual(['mcp', 'repository', 'session']);
+      expect(order.slice(0, 4)).toEqual(['lead', 'mcp', 'repository', 'session']);
       expect(AUTO_SAVE_KEYS).toContain('workStatusSectionOrder');
       expect(MIRRORED_KEYS).toContain('workStatusSectionOrder');
       const parsed = parseSettingsDocument(JSON.parse(JSON.stringify({ workStatusSectionOrder: readAutoSaveSnapshot().workStatusSectionOrder })));
@@ -362,11 +362,11 @@ describe('settings registry', () => {
   test('section order: a saved default moves on apply, a dragged order stays', () => {
     const original = useUIStore.getState();
     const savedDefault = ['session', 'repository', 'usage', 'telemetry', 'subagents', 'workflows', 'mcp', 'pinned', 'contextSources'];
-    // Sections added after an order was saved land in it: Lead after Session, Tasks after Subagents.
-    const savedWithLater = ['session', 'lead', 'repository', 'usage', 'telemetry', 'subagents', 'tasks', 'workflows', 'mcp', 'pinned', 'contextSources'];
+    // Sections added after an order was saved land in it: Lead on top, Tasks after Subagents.
+    const savedWithLater = ['lead', 'session', 'repository', 'usage', 'telemetry', 'subagents', 'tasks', 'workflows', 'mcp', 'pinned', 'contextSources'];
     try {
       applySettingsToStores(parseSettingsDocument({ workStatusSectionOrder: savedDefault }) ?? {});
-      expect(useUIStore.getState().workStatusSectionOrder.slice(0, 5)).toEqual(['session', 'lead', 'repository', 'usage', 'contextSources']);
+      expect(useUIStore.getState().workStatusSectionOrder.slice(0, 5)).toEqual(['lead', 'session', 'repository', 'usage', 'contextSources']);
       expect(useUIStore.getState().workStatusSectionOrderExplicit).toBe(false);
 
       useUIStore.getState().setWorkStatusSectionOrder(savedDefault);
@@ -389,7 +389,7 @@ describe('settings registry', () => {
     if (!migrate) throw new Error('Expected a migration');
     const savedDefault = ['session', 'repository', 'usage', 'telemetry', 'subagents', 'workflows', 'mcp', 'pinned', 'contextSources'];
     expect(await migrate({ workStatusSectionOrder: savedDefault }, 26)).toMatchObject({
-      workStatusSectionOrder: ['session', 'lead', 'repository', 'usage', 'contextSources', 'telemetry', 'subagents', 'tasks', 'workflows', 'mcp', 'pinned'],
+      workStatusSectionOrder: ['lead', 'session', 'repository', 'usage', 'contextSources', 'telemetry', 'subagents', 'tasks', 'workflows', 'mcp', 'pinned'],
     });
   });
 

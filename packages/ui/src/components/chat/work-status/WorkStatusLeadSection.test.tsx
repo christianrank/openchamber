@@ -311,9 +311,9 @@ test('VS Code cannot record an answer, so it lists the items and opens the overv
   }
 });
 
-test('an order saved before the section existed gets it right below Session, and only for a lead', () => {
+test('an order saved before the section existed gets it on top, a saved place stays, and only a lead has it', () => {
   const saved = ['mcp', 'session', 'usage', 'repository'];
-  expect(resolveWorkStatusSectionOrder(saved, []).slice(0, 4)).toEqual(['mcp', 'session', 'lead', 'usage']);
+  expect(resolveWorkStatusSectionOrder(saved, []).slice(0, 4)).toEqual(['lead', 'mcp', 'session', 'usage']);
   expect(resolveWorkStatusSectionOrder(saved, [], ['lead'])).not.toContain('lead');
-  expect(resolveWorkStatusSectionOrder(['lead', 'mcp', 'session'], []).slice(0, 3)).toEqual(['lead', 'mcp', 'session']);
+  expect(resolveWorkStatusSectionOrder(['session', 'lead', 'repository'], []).slice(0, 3)).toEqual(['session', 'lead', 'repository']);
 });

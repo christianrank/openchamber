@@ -3,8 +3,8 @@ import { z } from 'zod';
 import type { I18nKey } from '@/lib/i18n/messages/en';
 
 export const WORK_STATUS_SECTION_IDS = [
-  'session',
   'lead',
+  'session',
   'repository',
   'usage',
   'contextSources',
@@ -19,8 +19,8 @@ export const WORK_STATUS_SECTION_IDS = [
 export type WorkStatusSectionId = (typeof WORK_STATUS_SECTION_IDS)[number];
 
 export const WORK_STATUS_SECTION_LABEL_KEYS = {
-  session: 'chat.workStatus.section.session',
   lead: 'sessions.sidebar.session.leadMark',
+  session: 'chat.workStatus.section.session',
   repository: 'chat.workStatus.section.project',
   usage: 'chat.workStatus.section.usage',
   telemetry: 'chat.workStatus.section.telemetry',
@@ -62,7 +62,7 @@ const isDefaultOrderWithContextSourcesLast = (order: readonly WorkStatusPanelSec
     && placed.every((id, index) => id === DEFAULT_ORDER_WITH_CONTEXT_SOURCES_LAST[index]);
 };
 
-const PLACED_AFTER = new Map<WorkStatusSectionId, WorkStatusSectionId>([['lead', 'session'], ['tasks', 'subagents']]);
+const PLACED_AFTER = new Map<WorkStatusSectionId, WorkStatusSectionId>([['tasks', 'subagents']]);
 
 export const sanitizeWorkStatusSectionOrder = (
   value: readonly string[] | null | undefined,
@@ -80,7 +80,8 @@ export const sanitizeWorkStatusSectionOrder = (
     if (ordered.has(id)) continue;
     const after = PLACED_AFTER.get(id);
     const at = after ? order.indexOf(after) : -1;
-    if (at === -1) order.push(id);
+    if (id === 'lead') order.unshift(id);
+    else if (at === -1) order.push(id);
     else order.splice(at + 1, 0, id);
     ordered.add(id);
   }
@@ -122,14 +123,6 @@ export const isWorkStatusSectionVisible = (
   hidden: readonly string[] | null | undefined,
   id: WorkStatusPanelSectionId,
 ): boolean => !hidden?.includes(id);
-
-export const mergedPrimarySection = (visibleOrder: readonly WorkStatusPanelSectionId[]): 'session' | 'repository' | null => {
-  const order = visibleOrder.filter((id) => id !== 'lead');
-  const session = order.indexOf('session');
-  const repository = order.indexOf('repository');
-  if (session === -1 || repository === -1 || Math.abs(session - repository) !== 1) return null;
-  return session < repository ? 'session' : 'repository';
-};
 
 export const areAllWorkStatusSectionsHidden = (
   hidden: readonly string[] | null | undefined,

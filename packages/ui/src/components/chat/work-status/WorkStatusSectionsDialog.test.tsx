@@ -101,11 +101,10 @@ describe('section arrangement dialog', () => {
     expect(useUIStore.getState().workStatusSectionOrder).toEqual([...WORK_STATUS_SECTION_IDS]);
     await act(async () => document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true })));
     expect(order().slice(0, 3)).toEqual(['repository', 'usage', 'session']);
-    expect(useUIStore.getState().workStatusSectionOrder.slice(0, 3)).toEqual(['repository', 'usage', 'session']);
+    expect(useUIStore.getState().workStatusSectionOrder.slice(0, 4)).toEqual(['lead', 'repository', 'usage', 'session']);
     expect(useUIStore.getState().workStatusHiddenSections).toEqual([]);
     expect(closeCount).toBe(0);
     const stored = useUIStore.getState().workStatusSectionOrder;
-    expect(stored.indexOf('lead')).toBe(stored.indexOf('session') + 1);
     expect([...stored].sort()).toEqual([...WORK_STATUS_SECTION_IDS].sort());
   });
 
@@ -124,7 +123,7 @@ describe('section arrangement dialog', () => {
     expect(toggles().indexOf(extensionRow)).toBe(0);
     await act(async () => extensionRow.click());
     expect(useUIStore.getState().workStatusHiddenSections).toEqual(['ext:git-graph']);
-    expect(useUIStore.getState().workStatusSectionOrder.slice(0, 3)).toEqual(['ext:gone', 'ext:git-graph', 'session']);
+    expect(useUIStore.getState().workStatusSectionOrder.slice(0, 4)).toEqual(['lead', 'ext:gone', 'ext:git-graph', 'session']);
   });
 
   test('visibility toggles preserve positions and remount restores the arrangement', async () => {
@@ -171,7 +170,7 @@ describe('section arrangement dialog', () => {
     expect(useUIStore.getState().workStatusHiddenSections).toEqual([]);
   });
 
-  test('lists Lead below Session only while the open session is a lead', async () => {
+  test('lists Lead on top only while the open session is a lead', async () => {
     expect(order()).not.toContain('lead');
     const previous = useSessionUIStore.getState();
     try {
@@ -184,7 +183,7 @@ describe('section arrangement dialog', () => {
         }] });
         useSessionUIStore.setState({ currentSessionId: 'ses_lead', currentSessionDirectory: '/repo' });
       });
-      expect(order().slice(0, 2)).toEqual(['session', 'lead']);
+      expect(order().slice(0, 2)).toEqual(['lead', 'session']);
     } finally {
       await act(async () => useSessionUIStore.setState(previous, true));
     }

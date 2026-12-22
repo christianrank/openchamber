@@ -27,9 +27,12 @@ own data fetching and reconciliation; Work status owns its column width.
 - VS Code has no route that records an answer (`lead.answer`), so a send from
   there always fails. The Lead section lists the items without controls there
   and opens the overview on a click.
+- Lead is the first section by default, and an order saved without it gets it on
+  top. A saved place for it is kept.
 - Reordering keeps a section the dialog does not list behind its saved
-  neighbour. Lead is unlisted in every ordinary session, so appending unlisted
-  sections would send it to the bottom on the first drag.
+  neighbour, or on top when it was first. Lead is unlisted in every ordinary
+  session, so appending unlisted sections would send it to the bottom on the
+  first drag.
 - The Checks dot owns its blinking subscription, so its clock redraws only the
   dot rather than the section.
 - Loaded-skill rows include disabled installed skills, because a skill loaded
@@ -199,9 +202,8 @@ Session and Project carry no caption on desktop: their rows name themselves
 (the project, the branch, Context). When they stand next to each other in the
 saved order, `WorkStatusSectionList` hands `mergedAt` to
 `WorkStatusPrimaryGroup`, which draws them as one card at the first of the two
-places, Project rows first and Context last. Lead, whose place is right below
-Session, does not count as standing between them: the pair stays one card and
-Lead follows it, so a lead session keeps the layout of every other session.
+places, Project rows first and Context last. Any section
+between them keeps them two cards.
 
 A card eases into its new height when the user folds or unfolds something in
 it, the same height motion an open dropdown uses

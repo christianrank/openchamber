@@ -16,7 +16,7 @@ import { WorkStatusExtensionSection } from './WorkStatusExtensionSection';
 import { useSessionRecordDemand } from '@/sync/use-sync';
 import { GuestMachine } from '@/lib/guests/GuestMachine';
 import { nodeIdOfLocation } from '@/lib/locations/location';
-import { isExtensionSectionId, isWorkStatusSectionVisible, mergedPrimarySection, type WorkStatusSectionId } from './sections';
+import { isExtensionSectionId, isWorkStatusSectionVisible, type WorkStatusSectionId } from './sections';
 import type { WorkStatusSectionLayout } from './useWorkStatusSectionLayout';
 
 export const WorkStatusSectionList: React.FC<{
@@ -43,7 +43,12 @@ export const WorkStatusSectionList: React.FC<{
   } satisfies Record<Exclude<WorkStatusSectionId, 'session' | 'repository'>, React.ReactNode>;
 
   const showRepository = repositoryEnabled && sectionVisible('repository');
-  const mergedAt = mergedPrimarySection(sectionOrder.filter((id) => (id === 'repository' ? showRepository : sectionVisible(id))));
+  const visibleOrder = sectionOrder.filter((id) => sectionVisible(id));
+  const sessionAt = visibleOrder.indexOf('session');
+  const repositoryAt = visibleOrder.indexOf('repository');
+  const mergedAt = showRepository && sessionAt !== -1 && repositoryAt !== -1 && Math.abs(sessionAt - repositoryAt) === 1
+    ? (sessionAt < repositoryAt ? 'session' : 'repository')
+    : null;
 
   return (
     <WorkStatusSettleKeyContext.Provider value={visible ? sessionId ?? '' : null}>
