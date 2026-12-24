@@ -546,6 +546,23 @@ describe('settings registry', () => {
     expect(useUIStore.getState().workStatusHiddenSectionsExplicit).toBe(true);
   });
 
+  test('the work status placement takes its two values and leaves the store alone on anything else', () => {
+    const initial = useUIStore.getState().workStatusPanelSide;
+    try {
+      expect(initial).toBe('beside-panel');
+      expect(parseSettingsDocument({ workStatusPanelSide: 'edge' })).toEqual({ workStatusPanelSide: 'edge' });
+      expect(parseSettingsDocument({ workStatusPanelSide: 'right' })).toEqual({});
+      applySettingsToStores(parseSettingsDocument({ workStatusPanelSide: 'edge' }) ?? {});
+      expect(useUIStore.getState().workStatusPanelSide).toBe('edge');
+      applySettingsToStores(parseSettingsDocument({ workStatusPanelSide: 'right' }) ?? {});
+      expect(useUIStore.getState().workStatusPanelSide).toBe('edge');
+      applySettingsToStores(parseSettingsDocument({ workStatusPanelSide: 'beside-panel' }) ?? {});
+      expect(useUIStore.getState().workStatusPanelSide).toBe('beside-panel');
+    } finally {
+      useUIStore.setState({ workStatusPanelSide: initial });
+    }
+  });
+
   test('the checked-in JSON snapshots match the registry (run `bun run settings-registry:generate`)', () => {
     const rendered = renderSettingsRegistrySnapshot();
     for (const relativePath of SETTINGS_REGISTRY_SNAPSHOT_PATHS) {

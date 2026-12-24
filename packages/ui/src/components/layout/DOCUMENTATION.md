@@ -307,7 +307,10 @@ so it survives the sidebar closing and reopening. A folder change remounts the t
   It sits outside the clipped sidebar and cancels its width with a negative
   margin, so dragging and opening use the same sidebar width.
 - The chat frame clips the theme backdrop to its own corners, including
-  the docked work-status column. The layout wrappers
+  the docked work-status column. With Work status at the window edge
+  (`workStatusPanelSide: 'edge'`), its host follows the right zone in the chat
+  area instead and the column stands on the window background
+  (`chat/work-status/DOCUMENTATION.md`, *At the window edge*). The layout wrappers
   allow the panel shadows to paint over the sidebar. The left and bottom
   slots still clip moving content, extending only the sidebar-facing edge
   for the shadow.

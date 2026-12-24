@@ -340,6 +340,7 @@ const uiStorePersistOptions = {
     messageQueueExpanded: state.messageQueueExpanded,
     workStatusScrollTop: state.workStatusScrollTop,
     workStatusPanelEnabled: state.workStatusPanelEnabled,
+    workStatusPanelSide: state.workStatusPanelSide,
     workStatusHiddenSections: state.workStatusHiddenSections,
     workStatusSectionOrder: state.workStatusSectionOrder,
     workStatusSectionOrderExplicit: state.workStatusSectionOrderExplicit,

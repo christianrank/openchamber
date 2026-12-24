@@ -1,6 +1,6 @@
 # Work-status panel
 
-A column inside the chat frame beside the transcript. It reports the state of the current session, its branch, its quotas and its
+A column inside the chat frame beside the transcript, or at the window edge. It reports the state of the current session, its branch, its quotas and its
 subagents.
 
 ## Ownership
@@ -233,7 +233,8 @@ selected session even without metrics, so a saved collapsed state can reopen.
 It is **not** a context-panel surface. It is not registered in
 `lib/surfaces/registry.ts`, has no rail icon, no tab, no persisted width and no
 resizer. The inline column fills the chat frame from top to bottom on the chat
-background, with no divider or tint: its cards set it apart. Sections flow from the top in the configured
+background, or the content area's end on the window background (*At the window
+edge*), with no divider or tint: its cards set it apart. Sections flow from the top in the configured
 order, even when there are only a few. Over the transcript it takes the dropdown's
 full edge, lit top and tight shadows included (`data-edge-floating`).
 When it overlays the transcript, it uses the shared `oc-glass-panel` surface;
@@ -270,6 +271,52 @@ yields once the panel is released wider than it fits beside.
 
 The overlay form stays inside the chat column in `ChatContainer`.
 
+### At the window edge
+
+`workStatusPanelSide` (Settings → General → Panels, profile scope, web and
+desktop) picks where the inline column sits. `beside-panel`, the default, is
+the placement above: inside the chat frame, so an open right zone sits after
+it. With `edge`, `MainLayout` mounts the host after the right zone instead
+(`setWorkStatusEdgeHost`), so the order along the line is chat, right zone,
+Work status, and the column reaches the full height beside the bottom zone.
+The section cards stand free here, on the window background (`.oc-workspace`) and
+not on the chat's, so they line up with the panels beside them. The first card
+starts flush with the top of the chat frame and the right zone's card. The cards
+sit 8px after the right zone, the gap between chat and right zone: 6px are the
+zone's own end gutter, which stays while the zone is closed, and 2px are the
+column's padding. They end 6px before the rail or the window edge, and the scroll
+area ends 8px above the bottom, level with the other panels. Inside the chat
+frame the column keeps its 12px padding on every side. Its width stays
+`WORK_STATUS_COLUMN_WIDTH` in both placements, so the cards are wider at the edge
+and the room tests, the width pin and the right zone's drag limit are the same.
+With the rail docked on the right, the column sits beside the rail. A detached context panel
+leaves no right zone here, so the frame keeps the column whatever the setting.
+VS Code (`VSCodeLayout`, inline beside the chat or overlay) and the phone (no
+card) do not read the setting.
+
+`rightSlot` records which host the panel renders into (`workStatusAtEdge`).
+Switching the setting moves the portal and remounts the panel; its expanded
+sections and scroll offset are in the persisted store and survive. A switch
+detaches one host ref and attaches the other in the same commit, so a detach
+clears the host only while it is the current one; otherwise the order of the
+two calls could leave the panel without a host.
+
+### Why the edge column fades its scroll with a mask and not with bands
+
+Beside the chat the column fades over bands in the chat's `--background`, which
+cost less GPU memory than a mask (`index.css`, `.scroll-fade-band`). At the edge
+the window background lies behind it, which a theme can tint and the desktop app
+can make translucent over the blurred desktop. No single colour matches that, so
+bands would show as bars and the column takes the mask, as the overlay does.
+
+### Why the edge host is chosen by the setting and not by whether the panel is open
+
+With the right zone closed both placements put the column in the same spot, so
+moving it only while the zone is open was weighed. It would remount the column on
+every open and close and jump it across the zone mid-animation. A fixed host keeps
+the column still while the zone slides in between, as the zone's own width
+animation already does in the default placement.
+
 ### Why the header carries context, Open In and the project action
 
 The card yields whenever a rail panel needs its room. The header shows context
@@ -286,7 +333,8 @@ header, which already shows their names in the buttons' tooltips.
 A pinned card that floats over the transcript while a side panel is open was
 weighed against it. Floating covers the transcript it reports on and needs an
 opaque surface over moving text plus a rule for narrow windows. Docking uses
-room the window already has and adds no setting: where the room is missing,
+room the window already has and needs no rule of its own for narrow windows,
+on either side of the panel: where the room is missing,
 the card yields exactly as it did before, and the header still offers the
 overlay.
 

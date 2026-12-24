@@ -354,6 +354,7 @@ export const SETTINGS_REGISTRY = {
     ui: uiStore('workStatusSectionOrderExplicit', (value) => useUIStore.setState({ workStatusSectionOrderExplicit: value })),
   }),
   workStatusPanelEnabled: field({ scope: 'profile', parse: parseBoolean, ui: uiStore('workStatusPanelEnabled', (v) => useUIStore.getState().setWorkStatusPanelEnabled(v)) }),
+  workStatusPanelSide: field({ scope: 'profile', surfaces: ['web', 'desktop'], parse: parseOneOf(['beside-panel', 'edge']), ui: uiStore('workStatusPanelSide', (v) => useUIStore.getState().setWorkStatusPanelSide(v)) }),
   workStatusHiddenSections: field({
     scope: 'profile',
     parse: parseWorkStatusHiddenSections,

@@ -344,6 +344,8 @@ const PanelsAndLinksSection: React.FC = () => {
   const setLiveBrowserTabLimit = useUIStore((state) => state.setLiveBrowserTabLimit);
   const openTrackerLinksOnBoard = useUIStore((state) => state.openTrackerLinksOnBoard);
   const setOpenTrackerLinksOnBoard = useUIStore((state) => state.setOpenTrackerLinksOnBoard);
+  const workStatusPanelSide = useUIStore((state) => state.workStatusPanelSide);
+  const setWorkStatusPanelSide = useUIStore((state) => state.setWorkStatusPanelSide);
   const alwaysShowScrollbars = useUIStore((state) => state.alwaysShowScrollbars === true);
   const setAlwaysShowScrollbars = useUIStore((state) => state.setAlwaysShowScrollbars);
 
@@ -423,6 +425,23 @@ const PanelsAndLinksSection: React.FC = () => {
         info={t('settings.openchamber.visual.field.openTrackerLinksOnBoardInfo')}
         settingsItem="appearance.open-tracker-links-on-board"
       />
+      {!isMobile ? (
+        <SettingsFieldRow
+          label={t('settings.openchamber.visual.field.workStatusPanelSide')}
+          info={t('settings.openchamber.visual.field.workStatusPanelSideInfo')}
+          settingsItem="appearance.work-status-side"
+        >
+          <SettingsChipGroup
+            value={workStatusPanelSide}
+            onChange={setWorkStatusPanelSide}
+            aria-label={t('settings.openchamber.visual.field.workStatusPanelSide')}
+            options={[
+              { value: 'beside-panel', label: t('settings.openchamber.visual.option.workStatusPanelSide.besidePanel') },
+              { value: 'edge', label: t('settings.openchamber.visual.option.workStatusPanelSide.edge') },
+            ]}
+          />
+        </SettingsFieldRow>
+      ) : null}
       {isDesktopShell() && !isMobile ? (
         <SettingsFieldRow
           label={t('settings.openchamber.visual.field.liveBrowserTabs')}
