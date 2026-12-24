@@ -1,12 +1,20 @@
 # Chat column
 
 The strip and panel share the digest by metadata identity and the reply history
-by immutable message array. Only confirmed tail inserts and changes to unrelated
+by immutable message array. A usage update can replace all metadata. Reuse the
+previous digest only when the visible cards still match: answers and dismissals
+can change them without changing the digest timestamp.
+Only confirmed tail inserts and changes to unrelated
 roles carry that history forward. A replacement, prepend or rewind rebuilds it.
 Overview combines live signals in one read window. Brief listens to its own write
 event and reconnect. Compact directions keep navigation labels and machine IDs;
 only the selected direction loads its full records. Squad refresh includes the
-selected task, while opening a task alone uses the single-key read.
+selected task, while opening a task alone uses the single-key read. Pages in
+one squad share the mounted queue. Each visit still has its own scroll offset
+and disclosures. A background read leaves the rows in place: an in-flow
+spinner above an existing list moves the whole viewport on every revision.
+Team messages are append-only. A matching queue message count lets the open
+list reuse its messages while still taking updated titles from the queue.
 
 In direction details, `useAgentWaits` supplies the sidebar's activity indicator
 and priority resolver. Filter the live sources by the assignment window and
@@ -55,7 +63,7 @@ The column binds one shown session to its transcript, composer, navigation, load
 - A tap on a pinned message asks for the ordinary link focus. In a lead's Chat view that focus can find the message loaded and not drawn; the column then switches to Activity and asks again. Only a request that carries `showHidden` does this: the row's and the one "From chat" on a note makes. Any other message link reports the message as not found.
 - The Lead Conversation projection keeps compaction records at their original positions with their lifecycle, summary, model attribution and failure fields intact. Compaction does not change whether subsequent assistant work belongs to the human or background run, and unpublished background replies remain filtered.
 - Overview starts with question cards, suggestions, tracks and news. The title opens the question's background and option effects. A pick and a note travel together, and a note alone is an answer. Decided cards fold with Change until sent. Drafts live outside the panel, keyed by runtime and session, so closing it or looking at an agent keeps the user's work.
-- The work-status Lead section shows the same open questions and suggestions. Both read them with `useDigest` and answer through `useLeadAnswers`, so they share one draft, one sending rule and one sending state, and nothing can go out twice.
+- The work-status Lead section shows the same open questions and suggestions. Both read them with `useDigest` and answer through `useLeadAnswers`, so they share one draft, one sending rule and one sending state, and nothing can go out twice. `useDigest` reuses the digest and the stored items as one pair when a session update leaves them unchanged, because open questions are matched by object identity. `DigestItems` reads child titles and ages for both, and stops while the surface is hidden.
 - The Lead section opens Overview with `requestLeadQuestions`. The strip answers the request, because it already knows whether this runtime uses the panel, the drawer or the dialog. `LeadScope` takes the request when it mounts or at once when it is open, and shows the questions, or the normal view when none is open. It goes through the page history's `select`, so Back returns to the overview whatever page was open before. It clears the request only after every listener saw it, so an Overview that is closing cannot keep the strip from opening a new one.
 - `useOverview` reads `lead.overview` only while visible and sends the active UI
   locale on Overview reads, refreshes and strategy updates. A locale change

@@ -25,22 +25,35 @@ export const relativeTime = (t: Translate, at: number, now: number): string => {
   return t('common.relative.daysAgoShort', { count: Math.floor(hours / 24) });
 };
 
-const selectMetadata = (session: Session | undefined) => session?.metadata;
+type LeadItems = { digest: ReturnType<typeof getLeadDigest>; stored: ReturnType<typeof getStoredLeadDigest> };
 
-const digestByMetadata = new WeakMap<NonNullable<Session['metadata']>, ReturnType<typeof getLeadDigest>>();
-function digestFor(metadata: Session['metadata']) {
-  if (!metadata) return null;
-  if (!digestByMetadata.has(metadata)) digestByMetadata.set(metadata, getLeadDigest({ metadata }));
-  return digestByMetadata.get(metadata) ?? null;
+// `digest` keeps the objects of `stored`, so both are reused or replaced together.
+const itemsByMetadata = new WeakMap<NonNullable<Session['metadata']>, LeadItems>();
+function leadItemsSelector() {
+  let previous: LeadItems | undefined;
+  return (session: Session | undefined) => {
+    const metadata = session?.metadata;
+    if (!metadata) return undefined;
+    let items = itemsByMetadata.get(metadata);
+    if (!items) {
+      const next = { digest: getLeadDigest({ metadata }), stored: getStoredLeadDigest(metadata) };
+      items = previous && JSON.stringify(previous) === JSON.stringify(next) ? previous : next;
+      itemsByMetadata.set(metadata, items);
+    }
+    previous = items;
+    return items;
+  };
 }
 
 export function useDigest(sessionId: string, directory: string, owner: string, active = true) {
-  const metadata = useLeadSessionSelector(active ? sessionId : null, directory, selectMetadata);
-  const listed = useGlobalSessionsStore((state) => !active || metadata ? undefined : state.entityById.get(sessionId)?.metadata);
-  const digest = active ? digestFor(metadata ?? listed) : null;
-  const stored = active ? getStoredLeadDigest(metadata ?? listed) : undefined;
+  const selectItems = React.useMemo(leadItemsSelector, []);
+  const live = useLeadSessionSelector(active ? sessionId : null, directory, selectItems);
+  const listed = useGlobalSessionsStore((state) => !active || live !== undefined ? undefined : selectItems(state.entityById.get(sessionId)));
+  const resolved = active ? live ?? listed : undefined;
+  const digest = resolved?.digest ?? null;
+  const stored = resolved?.stored;
   const replies = useLeadReplies(active ? sessionId : '', directory, digest?.updatedAt ?? Number.POSITIVE_INFINITY);
-  const { current, sending, sendingKeys, isSending } = useLeadDraft(owner, active && (metadata || listed) ? { questions: stored?.questions ?? [], suggestions: stored?.suggestions ?? [] } : undefined);
+  const { current, sending, sendingKeys, isSending } = useLeadDraft(owner, resolved ? { questions: stored?.questions ?? [], suggestions: stored?.suggestions ?? [] } : undefined);
   const openQuestions = stored?.questions.filter((item) => {
     const key = answeredQuestionKey(item);
     if (current.sentAnswers.has(key)) return false;

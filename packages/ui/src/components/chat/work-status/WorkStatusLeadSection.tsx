@@ -2,6 +2,7 @@ import React from 'react';
 
 import { ensureKitStyles } from '@/components/chat/lib/visualKit';
 import { Button } from '@/components/ui/button';
+import { PauseClock } from '@/components/ui/pause-clock';
 import { useMinuteTickerNow } from '@/hooks/useDurationTicker';
 import { requestLeadQuestions, useLeadVisible } from '@/hooks/useLeadOverview';
 import { useLeadView } from '@/hooks/useLeadView';
@@ -10,7 +11,6 @@ import { useI18n } from '@/lib/i18n';
 import { answeredQuestionKey } from '@/lib/sessionLead';
 import { cn } from '@/lib/utils';
 import { LeadQuestions, LeadSuggestions } from '../column/LeadAnswers';
-import { useLeadChildren } from '../column/leadTracks';
 import { relativeTime, useDigest, useLeadAnswers, type LeadAnswers } from '../column/useLeadAnswers';
 import { WorkStatusCollapsibleSection, WorkStatusRow, WorkStatusValue } from './WorkStatusPrimitives';
 import { useReportWorkStatusPresence } from './presenceContext';
@@ -49,17 +49,16 @@ const Rows: React.FC<{ answers: LeadAnswers; now: number; onOpen: () => void }> 
   );
 };
 
-const Cards: React.FC<{ answers: LeadAnswers; now: number; onOpen: () => void }> = ({ answers, now, onOpen }) => {
+const Cards: React.FC<{ answers: LeadAnswers; onOpen: () => void }> = ({ answers, onOpen }) => {
   const { t } = useI18n();
   React.useInsertionEffect(ensureKitStyles, []);
   const touch = React.useContext(WorkStatusTouchContext);
-  const childrenById = useLeadChildren(answers.openQuestions.flatMap(({ sessionId }) => (sessionId ? [sessionId] : [])));
   const sent = answers.sentCards.filter(({ item }) => answers.isCurrent(item));
   const hasQuestions = answers.openQuestions.length + sent.length > 0;
   return (
     <>
       <div className={cn('flex flex-col gap-2', touch ? 'p-1.5' : DESKTOP_BOXES_CLASS)}>
-        {hasQuestions ? <LeadQuestions answers={answers} sent={sent} childrenById={childrenById} now={now} /> : null}
+        {hasQuestions ? <LeadQuestions answers={answers} sent={sent} /> : null}
         {answers.currentSuggestions.length > 0 ? (
           <div className="oc-box flex flex-col gap-1.5">
             {hasQuestions ? <h4 className="typography-micro font-medium text-muted-foreground">{t('chat.leadDigest.suggestions')}</h4> : null}
@@ -93,7 +92,7 @@ const LeadSection: React.FC<{ owner: string; sessionId: string; directory: strin
   const shown = waiting + answers.currentSuggestions.length > 0 || answers.sentCards.some(({ item }) => answers.isCurrent(item));
   useReportWorkStatusPresence(SECTION_ID, shown);
   if (!shown) return null;
-  const List = isVSCodeRuntime() ? Rows : Cards;
+  const onOpen = () => requestLeadQuestions(owner);
   return (
     <WorkStatusCollapsibleSection
       id={SECTION_ID}
@@ -108,7 +107,9 @@ const LeadSection: React.FC<{ owner: string; sessionId: string; directory: strin
         <WorkStatusValue tone="muted">{t('chat.leadDigest.suggestions')} · {suggestions}</WorkStatusValue>
       ) : undefined}
     >
-      <List answers={answers} now={now} onOpen={() => requestLeadQuestions(owner)} />
+      <PauseClock paused={!active}>
+        {isVSCodeRuntime() ? <Rows answers={answers} now={now} onOpen={onOpen} /> : <Cards answers={answers} onOpen={onOpen} />}
+      </PauseClock>
     </WorkStatusCollapsibleSection>
   );
 };

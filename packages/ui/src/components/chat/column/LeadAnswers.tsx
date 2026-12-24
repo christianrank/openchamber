@@ -2,11 +2,13 @@ import React from 'react';
 
 import { SimpleMarkdownRenderer } from '@/components/chat/MarkdownRenderer';
 import { Button } from '@/components/ui/button';
+import { useMinuteTickerNow } from '@/hooks/useDurationTicker';
+import { useLeadVisible, useVisibleDigest } from '@/hooks/useLeadOverview';
 import { useI18n } from '@/lib/i18n';
 import { answeredQuestionKey } from '@/lib/sessionLead';
 import { isDecided } from './leadDigestDraft';
 import { AnsweredQuestionCard, LeadQuestionCard } from './LeadQuestionCard';
-import type { LeadChild } from './leadTracks';
+import { useLeadChildren, type LeadChild } from './leadTracks';
 import { relativeTime, type LeadAnswers } from './useLeadAnswers';
 
 const ItemText: React.FC<{ text: string }> = ({ text }) => (
@@ -40,16 +42,24 @@ const SuggestionItem: React.FC<{
   );
 };
 
+export function DigestItems({ items, children }: {
+  items: readonly { sessionId?: string }[];
+  children: (byId: ReadonlyMap<string, LeadChild>, now: number) => React.ReactNode;
+}) {
+  const visible = useLeadVisible();
+  const byId = useLeadChildren(visible ? items.flatMap(item => item.sessionId ? [item.sessionId] : []) : []);
+  const now = useMinuteTickerNow(visible && items.length > 0);
+  return children(useVisibleDigest(visible, byId), now);
+}
+
 export const LeadQuestions: React.FC<{
   answers: LeadAnswers;
   sent: LeadAnswers['sentCards'];
-  childrenById: ReadonlyMap<string, LeadChild>;
-  now: number;
-}> = ({ answers, sent, childrenById, now }) => {
+}> = ({ answers, sent }) => {
   const { t } = useI18n();
   return (
     <ul className="flex flex-col gap-2">
-      {answers.openQuestions.map((item) => {
+      <DigestItems items={answers.openQuestions}>{(childrenById, now) => answers.openQuestions.map((item) => {
         const key = answeredQuestionKey(item);
         const answer = answers.draft.answers.get(key);
         if (answer && isDecided(answer)) {
@@ -69,7 +79,7 @@ export const LeadQuestions: React.FC<{
             onAnswerWithNote={() => answers.answerWithNote(key)}
           />
         );
-      })}
+      })}</DigestItems>
       {sent.map(({ item, draft }) => (
         <AnsweredQuestionCard key={answeredQuestionKey(item)} item={item} draft={draft} disabled />
       ))}

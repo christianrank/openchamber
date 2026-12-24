@@ -156,7 +156,7 @@ test('only a lead with an open question or suggestion has the section, and showi
 
   await setSession(lead(digest({ questions: [question('a'), question('b')], suggestions: ['Add a smoke test'] })));
   expect(heading()).toBe('Lead2 need you');
-  expect(card('section', 'a')?.textContent).toContain('Which way for a?');
+  await until(() => card('section', 'a')?.textContent?.includes('Which way for a?') === true);
   expect([...card('section', 'a')?.querySelectorAll('button') ?? []].map((item) => item.textContent).filter(Boolean)).toEqual(['Now (Recommended)', 'Later']);
   expect(suggestions('section').map((item) => item.textContent)).toEqual(['Add a smoke testAcceptDecline']);
   await setSession(lead(digest({ suggestions: ['Add a smoke test'] })));
@@ -297,6 +297,34 @@ test('an answer recorded by another client stays gone while the rest is sent fro
   await settle();
   await setSession(lead(asked));
   expect(state('section', 'e')).toBe('staged');
+});
+
+test('a hidden window freezes the section, its child titles included, and showing it catches up', async () => {
+  const { getSyncChildStores } = await import('@/sync/sync-refs');
+  const showWindow = (shown: boolean) => act(async () => {
+    window.dispatchEvent(new CustomEvent('openchamber:window-visibility', { detail: shown }));
+  });
+  const update = async (title: string, asked: DigestFixture) => {
+    await setSession(lead(asked));
+    const store = getSyncChildStores().ensureChild(directory, { bootstrap: false });
+    await act(async () => store.setState(({ session }) => ({
+      session: session.flatMap((item) => [item, { ...item, id: 'ses_child', title, metadata: undefined }]),
+    })));
+    await settle();
+  };
+  const asked = { ...question('g'), sessionId: 'ses_child' };
+  await render();
+  await update('Child one', digest({ questions: [asked] }));
+  expect(card('section', 'g')?.textContent).toContain('Child one');
+
+  await showWindow(false);
+  await update('Child two', digest({ questions: [asked, question('h')], updatedAt: 2 }));
+  expect(card('section', 'g')?.textContent).toContain('Child one');
+  expect(state('section', 'h')).toBe('gone');
+
+  await showWindow(true);
+  expect(card('section', 'g')?.textContent).toContain('Child two');
+  expect(state('section', 'h')).toBe('open');
 });
 
 test('VS Code cannot record an answer, so it lists the items and opens the overview for them', async () => {

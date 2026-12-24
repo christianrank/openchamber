@@ -2,6 +2,7 @@ import React from 'react';
 import { create } from 'zustand';
 
 import { Button } from '@/components/ui/button';
+import { PauseClock } from '@/components/ui/pause-clock';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { isVSCodeRuntime } from '@/lib/desktop';
 import { MobileWorkspaceContext, openMobileWorkspaceAfterLeave } from '@/lib/mobileWorkspaceTabs';
@@ -16,7 +17,6 @@ import { LeadSettings } from './LeadResults';
 import { useOverview } from './useOverview';
 import { LeadScope } from './LeadScope';
 import { useLeadView } from '@/hooks/useLeadView';
-import { useMinuteTickerNow } from '@/hooks/useDurationTicker';
 import { useI18n } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { useSessionSelector } from '@/sync/live-session-hooks';
@@ -24,10 +24,10 @@ import { useSessionRecordDemand } from '@/sync/use-sync';
 import type { Session } from '@/lib/opencode/model';
 import { useSessionUIStore } from '@/sync/session-ui-store';
 import { requestLeadQuestions, useLeadQuestionsRequest, useLeadVisible } from '@/hooks/useLeadOverview';
-import { LeadQuestions, LeadSuggestions } from './LeadAnswers';
+import { DigestItems, LeadQuestions, LeadSuggestions } from './LeadAnswers';
 import { useDigest, useLeadAnswers } from './useLeadAnswers';
 import { LeadTrackRow } from './LeadTrackRow';
-import { useLeadChildren, type LeadChild } from './leadTracks';
+import type { LeadChild } from './leadTracks';
 import { CHAT_STRIP_BUTTON_CLASS, chatStripClass } from './chatStrip';
 
 const SectionTitle: React.FC<{ waiting?: boolean; children: React.ReactNode }> = ({ waiting = false, children }) => (
@@ -38,12 +38,12 @@ const useAgentsKey = create<string | null>(() => null);
 
 type LeadProps = { sessionId: string; directory: string; owner: string };
 
-export function LeadContextPanel({ directory }: { directory: string | null }) {
+export const LeadContextPanel = React.memo(function LeadContextPanel({ directory }: { directory: string | null }) {
   const sessionId = useSessionUIStore((state) => state.currentSessionId);
   const { key } = useLeadView(sessionId, directory ?? undefined);
   if (!key || !sessionId || !directory) return <SubagentsPanel directory={directory} />;
   return <div className="flex h-full min-h-0 flex-col"><LeadPanel key={key} owner={key} sessionId={sessionId} directory={directory} /></div>;
-}
+});
 
 const LEAD_TABS = [
   { id: 'overview', icon: 'lead', labelKey: 'overview.title' },
@@ -61,7 +61,8 @@ function LeadPanel({ onNavigate, ...props }: LeadProps & { onNavigate?: () => vo
   const leaveWorkspace = useLeaveWorkStatus();
   const title = useSessionSelector(props.sessionId, props.directory, selectTitle);
   const agents = useAgentsKey((key) => key === props.owner);
-  const state = useDigest(props.sessionId, props.directory, props.owner, useLeadVisible() && !agents);
+  const visible = useLeadVisible();
+  const state = useDigest(props.sessionId, props.directory, props.owner, visible && !agents);
   const overview = useOverview({
     ...props, agents, digestAt: state.digest?.updatedAt,
     sent: state.current.sentAnswers.size + state.current.sentSuggestions.size,
@@ -74,10 +75,10 @@ function LeadPanel({ onNavigate, ...props }: LeadProps & { onNavigate?: () => vo
     </PanelViewHeader>
   );
   return (
-    <>
+    <PauseClock paused={!visible}>
       {onNavigate ? <div className="flex min-w-0 shrink-0 ps-2 pe-12 py-2">{tabs}</div> : <ContextPanelHeaderToolbar>{tabs}</ContextPanelHeaderToolbar>}
       {agents ? <SubagentsPanel directory={props.directory} /> : <Overview {...props} summaryTab={!!leaveWorkspace} state={state} overview={overview} onNavigate={onNavigate ?? leaveWorkspace ?? undefined} />}
-    </>
+    </PauseClock>
   );
 }
 
@@ -154,14 +155,10 @@ const Overview = ({ sessionId, directory, owner, onNavigate, state, overview, su
 }) => {
   const { t } = useI18n();
   const { digest, sending, replies, openQuestions } = state;
-  const { tracks, childIds } = React.useMemo(() => {
+  const tracks = React.useMemo(() => {
     const directions = new Set(overview.data?.directions?.map(({ id }) => id));
-    const tracks = digest?.tracks.filter((track) => !directions.has(track.id)) ?? [];
-    const childIds = [...new Set([...tracks, ...digest?.questions ?? []].flatMap((item) => item.sessionId ? [item.sessionId] : []))];
-    return { tracks, childIds };
+    return digest?.tracks.filter((track) => !directions.has(track.id)) ?? [];
   }, [digest, overview.data?.directions]);
-  const childrenById = useLeadChildren(childIds);
-  const now = useMinuteTickerNow(true);
   const answers = useLeadAnswers({ sessionId, directory, owner }, state);
   const suggestions = digest?.suggestions ?? [];
   const news = digest?.news.filter((item) => replies.lastOwnAt === null || item.at > replies.lastOwnAt) ?? [];
@@ -175,7 +172,7 @@ const Overview = ({ sessionId, directory, owner, onNavigate, state, overview, su
         {openQuestions.length + answers.sentCards.length > 0 ? (
           <section className="flex flex-col gap-1.5">
             <SectionTitle waiting={openQuestions.length > 0}>{t('chat.leadDigest.needsYou')}</SectionTitle>
-            <LeadQuestions answers={answers} sent={answers.sentCards} childrenById={childrenById} now={now} />
+            <LeadQuestions answers={answers} sent={answers.sentCards} />
           </section>
         ) : null}
         {suggestions.length > 0 ? (
@@ -200,7 +197,7 @@ const Overview = ({ sessionId, directory, owner, onNavigate, state, overview, su
           <section className="flex flex-col gap-1">
             <SectionTitle>{t('chat.leadDigest.now')}</SectionTitle>
             <ul className="-mx-2 flex flex-col">
-              {tracks.map((track) => (
+              <DigestItems items={tracks}>{(childrenById, now) => tracks.map((track) => (
                 <LeadTrackRow
                   key={track.id}
                   track={track}
@@ -208,7 +205,7 @@ const Overview = ({ sessionId, directory, owner, onNavigate, state, overview, su
                   now={now}
                   onOpen={openChild}
                 />
-              ))}
+              ))}</DigestItems>
             </ul>
           </section>
         ) : null}
