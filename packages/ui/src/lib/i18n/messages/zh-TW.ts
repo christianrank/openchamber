@@ -1664,6 +1664,7 @@ export const dict: Record<I18nKey, string> = {
   'walkthrough.scope.branch': '目前分支',
   'walkthrough.scope.selectorAria': '選擇審閱範圍',
   'walkthrough.language.menuLabel': '導讀語言',
+  'walkthrough.language.interface': '介面語言',
   'walkthrough.missing.language': '尚無{requested}導讀，目前顯示的是{shown}版本。',
   'walkthrough.missing.model': '尚無由 {model} 產生的導讀，目前顯示最近一次產生的版本。',
   'walkthrough.missing.languageAndModel': '尚無使用該語言與該模型產生的導讀，目前顯示最近一次產生的版本。',

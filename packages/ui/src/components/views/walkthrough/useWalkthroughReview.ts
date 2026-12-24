@@ -1,10 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { toast } from '@/components/ui';
 import { type Locale, useI18n } from '@/lib/i18n';
+import { updateDesktopSettings } from '@/lib/persistence';
 import { buildWalkthroughView } from '@/lib/walkthrough/model';
 import type { WalkthroughTarget } from '@/lib/walkthrough/types';
 import { useCallableModelProviders } from '@/hooks/useCallableModelProviders';
 import { useConfigStore } from '@/stores/useConfigStore';
 import { useGitStore } from '@/stores/useGitStore';
+import {
+  INTERFACE_LANGUAGE,
+  type WalkthroughLanguage,
+  selectWalkthroughLanguage,
+  useWalkthroughLanguageStore,
+} from '@/stores/useWalkthroughLanguageStore';
 import { EMPTY_ENTRY, type WalkthroughEntry, useWalkthroughStore } from '@/stores/useWalkthroughStore';
 import { useWalkthroughStageProgress } from './useWalkthroughStageProgress';
 
@@ -17,7 +25,7 @@ interface WalkthroughReviewOptions {
 }
 
 export const useWalkthroughReview = ({ directory, target, visible, needsSourceSelection, revision }: WalkthroughReviewOptions) => {
-  const { locale, locales } = useI18n();
+  const { locale, locales, t } = useI18n();
   const runtimeKey = useGitStore((state) => state.runtimeKey);
   const entry: WalkthroughEntry = useWalkthroughStore((state) => needsSourceSelection ? EMPTY_ENTRY : state.getEntry(directory, target));
   const load = useWalkthroughStore((state) => state.load);
@@ -30,14 +38,13 @@ export const useWalkthroughReview = ({ directory, target, visible, needsSourceSe
   const composerProviderId = useConfigStore((state) => state.currentProviderId) || undefined;
   const composerModelId = useConfigStore((state) => state.currentModelId) || undefined;
 
-  const generatedLanguage = entry.result?.language;
-  const activeLanguage: Locale = (
-    selectedLanguage && locales.includes(selectedLanguage as Locale)
-      ? (selectedLanguage as Locale)
-      : generatedLanguage && locales.includes(generatedLanguage as Locale)
-        ? (generatedLanguage as Locale)
-        : locale
-  );
+  const rememberedLanguage = useWalkthroughLanguageStore(selectWalkthroughLanguage);
+
+  const shownLocale = locales.find((value) => value === entry.result?.language);
+  const toLocale = (language: WalkthroughLanguage): Locale => language === INTERFACE_LANGUAGE ? locale : language;
+  const languageChoice: WalkthroughLanguage = selectedLanguage
+    ?? (shownLocale && shownLocale !== toLocale(rememberedLanguage) ? shownLocale : rememberedLanguage);
+  const activeLanguage = toLocale(languageChoice);
 
   const lastPrRead = useRef<string | null>(null);
   useEffect(() => {
@@ -132,10 +139,6 @@ export const useWalkthroughReview = ({ directory, target, visible, needsSourceSe
   const shownModel = entry.result?.model
     ? `${entry.result.model.providerID}/${entry.result.model.modelID}`
     : undefined;
-  const shownLanguage = entry.result?.language;
-  const shownLocale = shownLanguage && locales.includes(shownLanguage as Locale)
-    ? (shownLanguage as Locale)
-    : undefined;
   const settled = entry.status === 'ready' && Boolean(view);
   const languageMissing = settled && Boolean(shownLocale) && shownLocale !== activeLanguage;
   const modelMissing = settled && Boolean(shownModel) && Boolean(activeModel) && shownModel !== activeModel;
@@ -212,8 +215,12 @@ export const useWalkthroughReview = ({ directory, target, visible, needsSourceSe
     retry();
   }, [directory, retry, selectModelInStore, target]);
   const selectLanguage = useCallback(
-    (language: string) => selectLanguageInStore(directory, target, language),
-    [directory, selectLanguageInStore, target]
+    async (language: WalkthroughLanguage) => {
+      selectLanguageInStore(directory, target, language);
+      const { ok } = await updateDesktopSettings({ walkthroughLanguage: language });
+      if (!ok) toast.error(t('settings.common.status.saveFailed'));
+    },
+    [directory, selectLanguageInStore, t, target]
   );
   const selectModel = useCallback(
     (providerId: string, modelId: string) => {
@@ -235,6 +242,7 @@ export const useWalkthroughReview = ({ directory, target, visible, needsSourceSe
     modelMissing,
     shownLocale,
     activeLanguage,
+    languageChoice,
     selectLanguage,
     activeModelId,
     activeProviderId,

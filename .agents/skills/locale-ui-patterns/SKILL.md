@@ -44,4 +44,4 @@ Update native labels and all of these together:
 - Under `packages/ui/src/lib/i18n/`, update `runtime.ts` types, list, label keys and normalization including legacy platform tags like `iw`. Add RTL languages to `RTL_LOCALES` and apply `rtl-layout`.
 - Update `store.ts` lazy imports, `intl.ts` tags, `bootstrap.ts` startup strings and `messages.test.ts`.
 - Add `messages/<locale>.ts`, `messages/<locale>.settings.ts`, a block in every `messages/*.i18n.ts` and a `common.language.<name>` label in all dictionaries.
-- Add the code to `UI_LOCALE_VALUES` in `packages/web/server/lib/settings/settings-helpers.ts` or the server drops the saved choice. Name the language in `packages/web/server/lib/walkthrough/languages.ts` for walkthrough prompts.
+- Add the code to `uiLocaleSchema` in `packages/web/server/lib/settings/settings-language.ts` or the server drops the saved choice. Name the language in `packages/web/server/lib/walkthrough/languages.ts` for walkthrough prompts.

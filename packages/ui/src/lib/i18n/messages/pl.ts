@@ -2046,6 +2046,7 @@ export const dict: Record<I18nKey, string> = {
   'walkthrough.scope.branch': 'Ta gałąź',
   'walkthrough.scope.selectorAria': 'Wybierz, co przejrzeć',
   'walkthrough.language.menuLabel': 'Język przewodnika',
+  'walkthrough.language.interface': 'Język interfejsu',
   'walkthrough.missing.language': 'Nie ma jeszcze przewodnika w języku {requested} — pokazujemy ten w języku {shown}.',
   'walkthrough.missing.model': 'Nie ma jeszcze przewodnika od modelu {model} — pokazujemy ostatni wygenerowany tutaj.',
   'walkthrough.missing.languageAndModel': 'Nie ma jeszcze przewodnika w tym języku od tego modelu — pokazujemy ostatni wygenerowany tutaj.',

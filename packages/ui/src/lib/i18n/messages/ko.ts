@@ -1645,6 +1645,7 @@ export const dict: Record<I18nKey, string> = {
   'walkthrough.scope.branch': '이 브랜치',
   'walkthrough.scope.selectorAria': '리뷰 대상 선택',
   'walkthrough.language.menuLabel': '워크스루 언어',
+  'walkthrough.language.interface': '인터페이스 언어',
   'walkthrough.missing.language': '{requested} 워크스루가 아직 없어 {shown} 워크스루를 표시합니다.',
   'walkthrough.missing.model': '{model}(으)로 생성한 워크스루가 아직 없어 마지막으로 생성된 것을 표시합니다.',
   'walkthrough.missing.languageAndModel': '이 언어와 이 모델로 생성한 워크스루가 아직 없어 마지막으로 생성된 것을 표시합니다.',

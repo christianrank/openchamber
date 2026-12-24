@@ -1517,6 +1517,7 @@ export const dict = {
   'walkthrough.scope.branch': 'Bu branch',
   'walkthrough.scope.selectorAria': 'İncelenecek olanı seç',
   'walkthrough.language.menuLabel': 'İnceleme turu dili',
+  'walkthrough.language.interface': 'Arayüz dili',
   'walkthrough.missing.language': 'Henüz {requested} dilinde inceleme turu yok — {shown} dilindeki gösteriliyor.',
   'walkthrough.missing.model': 'Henüz {model} modelinden inceleme turu yok — burada oluşturulan son tur gösteriliyor.',
   'walkthrough.missing.languageAndModel': 'Henüz bu dilde ve bu modelde inceleme turu yok — burada oluşturulan son tur gösteriliyor.',

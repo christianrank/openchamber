@@ -311,13 +311,13 @@ after readiness refuses generation with the same code and directory (HTTP 403).
 ## Output language
 
 A walkthrough its reader cannot read is worth nothing, so the prose language is
-a per-review choice in the panel header, defaulting to the interface language.
-Like the model it is request state rather than a setting: it travels as
-`language` on `GET` and `POST`, and it is not persisted, because the language a
-walkthrough was written in is already recorded in its cache entry and returned
-as `language` — which makes it the better default on reopen than any remembered
-preference. Resolution is *explicit choice → language of what is on screen →
-interface locale*.
+chosen in the panel header. It travels as `language` on `GET` and `POST`; the
+server reads no setting for it. The UI remembers the last pick in the profile
+preference `walkthroughLanguage` (`interface` or a locale) and resolves
+*explicit choice for this review → language of what is on screen → remembered
+language → interface locale*. The language on screen comes from the cache entry
+and outranks the remembered one, so reopening a review describes what is there
+and a new default never asks for a paid rewrite of it.
 
 Only prose is translated. Hunk aliases are keys that resolve back to hunk ids,
 and `icon`/`importance` are validated against fixed English values, so a

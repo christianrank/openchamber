@@ -18,6 +18,7 @@ import { useInputHistoryStore } from '@/stores/useInputHistoryStore';
 import { useMessageQueueStore } from '@/stores/messageQueueStore';
 import { readMcpSwitchRuntimeOnly, writeMcpSwitchRuntimeOnly } from '@/stores/useMcpSwitchModeStore';
 import { STT_PROMPT_MAX_LENGTH, readTranscriptionPrompt, setTranscriptionPrompt } from '@/stores/useTranscriptionPromptStore';
+import { WALKTHROUGH_LANGUAGES, readWalkthroughLanguage, setWalkthroughLanguage, type WalkthroughLanguage } from '@/stores/useWalkthroughLanguageStore';
 import { useUIStore, type DocumentAttachBehavior, type FileEditorKeymap, type ImageExportTarget, type LargeTextPasteBehavior } from '@/stores/useUIStore';
 import { isSessionGoalAuditTimeoutSeconds, isSessionGoalMaxAutoTurns } from '@/lib/sessionGoalTurnLimit';
 import { z } from 'zod';
@@ -514,6 +515,11 @@ export const SETTINGS_REGISTRY = {
   smallModelVariant: field({ scope: 'profile', parse: parseNonEmptyString }),
   walkthroughModelOverride: field({ scope: 'profile', parse: parseNonEmptyString }),
   walkthroughModelVariant: field({ scope: 'profile', parse: parseNonEmptyString }),
+  walkthroughLanguage: field<WalkthroughLanguage>({
+    scope: 'profile',
+    parse: parseOneOf(WALKTHROUGH_LANGUAGES),
+    ui: { read: readWalkthroughLanguage, write: setWalkthroughLanguage, autoSave: false },
+  }),
   titleModelOverride: field({ scope: 'profile', parse: parseNonEmptyString }),
   titleModelVariant: field({ scope: 'profile', parse: parseNonEmptyString }),
   fallbackModel: field({ scope: 'profile', parse: parseNonEmptyString }),

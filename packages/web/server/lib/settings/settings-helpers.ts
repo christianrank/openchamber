@@ -17,6 +17,7 @@ import { sanitizeChatActivitySettings } from './settings-chat-activity.js';
 import { sanitizeSelectionQuickReplies } from './settings-selection-quick-replies.js';
 import { sanitizeOutboundProxySettings } from './settings-outbound-proxy.js';
 import { sanitizeDictationSettings } from './settings-dictation.js';
+import { sanitizeLanguageSettings } from './settings-language.js';
 import { sanitizeChatEnumSettings, type ChatEnumSettings } from './settings-chat-enums.js';
 import { sanitizeChangesViewSettings, type ChangesViewSettings } from './settings-changes-view.js';
 import { sanitizeMachineSettings } from './settings-machines.js';
@@ -133,7 +134,7 @@ type BooleanSettingsKey =
   | 'sttCorrectTranscript' | (typeof ACCEPTED_BOOLEAN_KEYS)[number];
 
 type StringSettingsKey =
-  | 'themeId' | 'locale' | 'lightThemeId' | 'darkThemeId' | 'splashBgLight' | 'splashFgLight' | 'splashBgDark'
+  | 'themeId' | 'locale' | 'walkthroughLanguage' | 'lightThemeId' | 'darkThemeId' | 'splashBgLight' | 'splashFgLight' | 'splashBgDark'
   | 'splashFgDark' | 'lastDirectory' | 'homeDirectory' | 'opencodeBinary' | 'outboundProxyUrl' | 'desktopUiPassword' | 'activeProjectId'
   | 'uiFont' | 'monoFont' | 'customUiFont' | 'customMonoFont' | 'uiFontWeight' | 'githubClientId' | 'githubScopes'
   | 'gitlabClientId' | 'fileEditorVimMappings' | 'tunnelProvider' | 'tunnelMode' | 'lastSelectedModel'
@@ -265,7 +266,6 @@ export const createSettingsHelpers = (dependencies: SettingsHelpersDependencies)
   const SIDEBAR_PROJECT_DISPLAY_MODE_VALUES = new Set(['all', 'single']);
   const SIDEBAR_VIEW_MODE_VALUES = new Set(['projects', 'timeline']);
   const SIDEBAR_LIST_SESSION_GROUPING_VALUES = new Set(['project', 'time']);
-  const UI_LOCALE_VALUES = new Set(['en', 'de', 'fr', 'nl', 'zh-CN', 'zh-TW', 'uk', 'es', 'pt-BR', 'ko', 'pl', 'ja', 'tr', 'ar', 'he', 'it', 'gl']);
   const SIDEBAR_PROJECT_SORT_ORDER_VALUES = new Set(['manual', 'a-z', 'z-a', 'date-added', 'recent']);
   const RECENT_EFFORTS_MAX_KEYS = 128;
   const RECENT_EFFORTS_MAX_VARIANTS_PER_KEY = 5;
@@ -419,9 +419,7 @@ export const createSettingsHelpers = (dependencies: SettingsHelpersDependencies)
     if (isInputHistoryLimit(candidate.inputHistoryLimit)) {
       result.inputHistoryLimit = candidate.inputHistoryLimit;
     }
-    if (isSetMember(UI_LOCALE_VALUES, candidate.locale)) {
-      result.locale = candidate.locale;
-    }
+    Object.assign(result, sanitizeLanguageSettings(candidate));
     if (isBoolean(candidate.useSystemTheme)) {
       result.useSystemTheme = candidate.useSystemTheme;
     }
