@@ -11,6 +11,28 @@ own data fetching and reconciliation; Work status owns its column width.
 
 ## Invariants
 
+- The Lead section shows the open questions and suggestions of the lead that is
+  open, and nothing else. A lead without either has no section. The heading
+  counts questions only, and the suggestions when there is no question. It reads
+  the session record and the loaded replies, never `lead.overview`.
+- Questions and suggestions are answered in the Lead section with the overview's
+  cards, draft and sending rule (`../column/DOCUMENTATION.md`). While answers
+  wait for the last decision, the section says they are not sent and offers Send.
+- On desktop the section's question and suggestion boxes sit inside its card, so
+  they take the inset tone, a smaller corner and less side padding than in the
+  overview, where they sit on the page. Every open item shows: the lists' fold
+  is for history, and these wait for the user.
+- What was just sent stays in the Lead section as sent until the lead writes its
+  next digest, so an answer never pulls the rows below it up under the pointer.
+- VS Code has no route that records an answer (`lead.answer`), so a send from
+  there always fails. The Lead section lists the items without controls there
+  and opens the overview on a click.
+- Lead is the first section by default, and an order saved without it gets it on
+  top. A saved place for it is kept.
+- Reordering keeps a section the dialog does not list behind its saved
+  neighbour, or on top when it was first. Lead is unlisted in every ordinary
+  session, so appending unlisted sections would send it to the bottom on the
+  first drag.
 - The Checks dot owns its blinking subscription, so its clock redraws only the
   dot rather than the section.
 - Loaded-skill rows include disabled installed skills, because a skill loaded
@@ -180,7 +202,8 @@ Session and Project carry no caption on desktop: their rows name themselves
 (the project, the branch, Context). When they stand next to each other in the
 saved order, `WorkStatusSectionList` hands `mergedAt` to
 `WorkStatusPrimaryGroup`, which draws them as one card at the first of the two
-places, Project rows first and Context last.
+places, Project rows first and Context last. Any section
+between them keeps them two cards.
 
 A card eases into its new height when the user folds or unfolds something in
 it, the same height motion an open dropdown uses

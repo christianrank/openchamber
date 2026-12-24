@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { WorkStatusGoalRow } from './WorkStatusGoalRow';
+import { WorkStatusLeadSection } from './WorkStatusLeadSection';
 import { WorkStatusSettleKeyContext } from './settleContext';
 import { WorkStatusPrimaryGroup } from './WorkStatusPrimaryGroup';
 import { WorkStatusUsageSection } from './WorkStatusUsageSection';
@@ -30,6 +31,7 @@ export const WorkStatusSectionList: React.FC<{
   useSessionRecordDemand(sessionId, visible && sectionVisible('contextSources'));
 
   const secondarySections = {
+    lead: <WorkStatusLeadSection sessionId={sessionId} directory={directory} visible={visible} />,
     usage: <GuestMachine nodeId={nodeIdOfLocation(directory)}><WorkStatusUsageSection visible={visible} directory={directory} /></GuestMachine>,
     telemetry: <WorkStatusTelemetrySection sessionId={sessionId} directory={directory} />,
     subagents: <WorkStatusSubagentsSection sessionId={sessionId} directory={directory} />,

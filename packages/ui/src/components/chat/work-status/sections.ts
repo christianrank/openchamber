@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { I18nKey } from '@/lib/i18n/messages/en';
 
 export const WORK_STATUS_SECTION_IDS = [
+  'lead',
   'session',
   'repository',
   'usage',
@@ -18,6 +19,7 @@ export const WORK_STATUS_SECTION_IDS = [
 export type WorkStatusSectionId = (typeof WORK_STATUS_SECTION_IDS)[number];
 
 export const WORK_STATUS_SECTION_LABEL_KEYS = {
+  lead: 'sessions.sidebar.session.leadMark',
   session: 'chat.workStatus.section.session',
   repository: 'chat.workStatus.section.project',
   usage: 'chat.workStatus.section.usage',
@@ -55,7 +57,7 @@ const DEFAULT_ORDER_WITH_CONTEXT_SOURCES_LAST: readonly WorkStatusPanelSectionId
 ];
 
 const isDefaultOrderWithContextSourcesLast = (order: readonly WorkStatusPanelSectionId[]): boolean => {
-  const placed = order.filter((id) => id !== 'telemetry' && id !== 'workflows' && id !== 'tasks');
+  const placed = order.filter((id) => id !== 'telemetry' && id !== 'workflows' && id !== 'tasks' && id !== 'lead');
   return placed.length === DEFAULT_ORDER_WITH_CONTEXT_SOURCES_LAST.length
     && placed.every((id, index) => id === DEFAULT_ORDER_WITH_CONTEXT_SOURCES_LAST[index]);
 };
@@ -78,7 +80,8 @@ export const sanitizeWorkStatusSectionOrder = (
     if (ordered.has(id)) continue;
     const after = PLACED_AFTER.get(id);
     const at = after ? order.indexOf(after) : -1;
-    if (at === -1) order.push(id);
+    if (id === 'lead') order.unshift(id);
+    else if (at === -1) order.push(id);
     else order.splice(at + 1, 0, id);
     ordered.add(id);
   }
@@ -101,6 +104,18 @@ export const resolveWorkStatusSectionOrder = (
   for (const id of extensionIds) {
     if (!placed.has(id)) order.push(id);
   }
+  return order;
+};
+
+export const keepUnlistedSectionsInPlace = (
+  listed: readonly WorkStatusPanelSectionId[],
+  stored: readonly WorkStatusPanelSectionId[],
+): WorkStatusPanelSectionId[] => {
+  const order = [...listed];
+  stored.forEach((id, index) => {
+    if (order.includes(id)) return;
+    order.splice(index === 0 ? 0 : order.indexOf(stored[index - 1]) + 1, 0, id);
+  });
   return order;
 };
 

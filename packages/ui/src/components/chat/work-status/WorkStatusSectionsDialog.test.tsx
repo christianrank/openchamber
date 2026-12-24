@@ -5,6 +5,11 @@ import { Window } from 'happy-dom';
 import { useUIStore } from '@/stores/useUIStore';
 import { I18nProvider } from '@/lib/i18n';
 import { useGuestsStore } from '@/lib/guests/store';
+import { OpenCode } from '@opencode/client';
+import { ChildStoreManager } from '@/sync/child-store';
+import { SessionMessageLoader } from '@/sync/session-message-loader';
+import { SyncRuntimeContext, type SyncRuntime } from '@/sync/sync-runtime-context';
+import { useSessionUIStore } from '@/sync/session-ui-store';
 import { WORK_STATUS_SECTION_IDS } from './sections';
 
 let WorkStatusSectionsDialog: typeof import('./WorkStatusSectionsDialog').WorkStatusSectionsDialog;
@@ -14,6 +19,7 @@ describe('section arrangement dialog', () => {
   let root: Root;
   let restoreGlobals: () => void;
   let closeCount: number;
+  let runtime: SyncRuntime;
 
   const rows = () => [...document.querySelectorAll<HTMLElement>('[data-settings-item^="chat.work-status.section."]')];
   const order = () => rows().map((row) => row.dataset.settingsItem?.split('.').pop());
@@ -24,7 +30,7 @@ describe('section arrangement dialog', () => {
   };
   const render = async () => {
     await act(async () => root.render(
-      <I18nProvider><WorkStatusSectionsDialog open onOpenChange={() => { closeCount += 1; }} /></I18nProvider>,
+      <I18nProvider><SyncRuntimeContext.Provider value={runtime}><WorkStatusSectionsDialog open onOpenChange={() => { closeCount += 1; }} /></SyncRuntimeContext.Provider></I18nProvider>,
     ));
     // happy-dom has no layout. Supply the vertical list geometry used by the
     // real dnd-kit sensors and collision detector, leaving event handling intact.
@@ -64,6 +70,14 @@ describe('section arrangement dialog', () => {
     ({ WorkStatusSectionsDialog } = await import('./WorkStatusSectionsDialog'));
     useUIStore.setState({ workStatusSectionOrder: [...WORK_STATUS_SECTION_IDS], workStatusHiddenSections: [], isMobile: false, mobileWorkStatusHiddenSections: ['subagents'] });
     closeCount = 0;
+    const childStores = new ChildStoreManager();
+    const runtimeKey = 'sections-dialog-test';
+    runtime = {
+      childStores, runtimeKey,
+      sdk: OpenCode.make({ baseUrl: 'https://sections.test', fetch: async () => { throw new Error('not used'); } }),
+      messageLoader: new SessionMessageLoader(childStores, { sdk: { getSessionMessages: async () => { throw new Error('not used'); } }, runtimeKey }),
+      currentDirectory: { get: () => '/repo', subscribe: () => () => {} },
+    };
     const container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
@@ -72,6 +86,8 @@ describe('section arrangement dialog', () => {
 
   afterEach(async () => {
     await act(async () => root.unmount());
+    runtime.messageLoader.dispose();
+    runtime.childStores.disposeAll();
     useGuestsStore.setState({ guests: [] });
     await win.happyDOM.close();
     restoreGlobals();
@@ -85,9 +101,11 @@ describe('section arrangement dialog', () => {
     expect(useUIStore.getState().workStatusSectionOrder).toEqual([...WORK_STATUS_SECTION_IDS]);
     await act(async () => document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true })));
     expect(order().slice(0, 3)).toEqual(['repository', 'usage', 'session']);
-    expect(useUIStore.getState().workStatusSectionOrder.slice(0, 3)).toEqual(['repository', 'usage', 'session']);
+    expect(useUIStore.getState().workStatusSectionOrder.slice(0, 4)).toEqual(['lead', 'repository', 'usage', 'session']);
     expect(useUIStore.getState().workStatusHiddenSections).toEqual([]);
     expect(closeCount).toBe(0);
+    const stored = useUIStore.getState().workStatusSectionOrder;
+    expect([...stored].sort()).toEqual([...WORK_STATUS_SECTION_IDS].sort());
   });
 
   test('lists an extension section under its own title, toggles it, and keeps unavailable ones saved', async () => {
@@ -105,7 +123,7 @@ describe('section arrangement dialog', () => {
     expect(toggles().indexOf(extensionRow)).toBe(0);
     await act(async () => extensionRow.click());
     expect(useUIStore.getState().workStatusHiddenSections).toEqual(['ext:git-graph']);
-    expect(useUIStore.getState().workStatusSectionOrder.slice(0, 3)).toEqual(['ext:gone', 'ext:git-graph', 'session']);
+    expect(useUIStore.getState().workStatusSectionOrder.slice(0, 4)).toEqual(['lead', 'ext:gone', 'ext:git-graph', 'session']);
   });
 
   test('visibility toggles preserve positions and remount restores the arrangement', async () => {
@@ -152,6 +170,25 @@ describe('section arrangement dialog', () => {
     expect(useUIStore.getState().workStatusHiddenSections).toEqual([]);
   });
 
+  test('lists Lead on top only while the open session is a lead', async () => {
+    expect(order()).not.toContain('lead');
+    const previous = useSessionUIStore.getState();
+    try {
+      const store = runtime.childStores.ensureChild('/repo', { bootstrap: false });
+      await act(async () => {
+        store.setState({ session: [{
+          id: 'ses_lead', directory: '/repo', projectID: 'p', title: 'Lead', time: { created: 1, updated: 1 },
+          metadata: { openchamber: { lead: { at: 1 } } },
+          cost: 0, tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
+        }] });
+        useSessionUIStore.setState({ currentSessionId: 'ses_lead', currentSessionDirectory: '/repo' });
+      });
+      expect(order().slice(0, 2)).toEqual(['lead', 'session']);
+    } finally {
+      await act(async () => useSessionUIStore.setState(previous, true));
+    }
+  });
+
   test('touch requires a hold and commits the same order as mouse dragging', async () => {
     const first = handle(0);
     const touch = (y: number) => new Touch({ identifier: 1, target: first, clientX: 12, clientY: y });
@@ -161,9 +198,9 @@ describe('section arrangement dialog', () => {
     await act(async () => dispatch('touchstart', 18));
     await act(async () => dispatch('touchmove', 90));
     await act(async () => dispatch('touchend', 90));
-    // Workflows are not in this build and the todo tool is off here, so
-    // neither section is listed.
-    expect(order()).toEqual(WORK_STATUS_SECTION_IDS.filter((id) => id !== 'workflows' && id !== 'tasks'));
+    // Workflows are not in this build, the todo tool is off and no lead is
+    // open here, so none of these sections is listed.
+    expect(order()).toEqual(WORK_STATUS_SECTION_IDS.filter((id) => id !== 'workflows' && id !== 'tasks' && id !== 'lead'));
     await act(async () => {
       dispatch('touchstart', 18);
       await new Promise((resolve) => setTimeout(resolve, 220));
