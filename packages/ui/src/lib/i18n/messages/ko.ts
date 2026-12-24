@@ -908,6 +908,7 @@ export const dict: Record<I18nKey, string> = {
   'sessions.sidebar.work.title': '작업 중',
   'sessions.sidebar.session.work.track': '작업 중으로 추적',
   'sessions.sidebar.session.work.markDone': '완료로 표시',
+  'sessions.sidebar.session.work.dismissDoneHint': '닫기',
   'sessions.sidebar.session.work.doneSuggested': '완료된 것 같습니다',
   'sessions.sidebar.session.work.updateFailed': '세션을 업데이트할 수 없습니다',
   'sessions.sidebar.session.pin.pinFailed': '세션을 고정할 수 없습니다',

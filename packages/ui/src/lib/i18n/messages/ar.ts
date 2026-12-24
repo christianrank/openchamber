@@ -785,6 +785,7 @@ export const dict: Record<I18nKey, string> = {
   'sessions.sidebar.work.title': 'قيد العمل',
   'sessions.sidebar.session.work.track': 'تتبّع كعمل جارٍ',
   'sessions.sidebar.session.work.markDone': 'تعليم كمنجزة',
+  'sessions.sidebar.session.work.dismissDoneHint': 'تجاهل',
   'sessions.sidebar.session.work.doneSuggested': 'تبدو منجزة',
   'sessions.sidebar.session.work.updateFailed': 'تعذّر تحديث الجلسة',
   'sessions.sidebar.session.pin.pinFailed': 'تعذّر تثبيت الجلسة',

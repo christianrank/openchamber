@@ -912,6 +912,7 @@ export const dict: Record<I18nKey, string> = {
   "sessions.sidebar.work.title": "В роботі",
   "sessions.sidebar.session.work.track": "Відстежувати як у роботі",
   "sessions.sidebar.session.work.markDone": "Позначити готовим",
+  "sessions.sidebar.session.work.dismissDoneHint": "Відхилити",
   "sessions.sidebar.session.work.doneSuggested": "Схоже, готово",
   "sessions.sidebar.session.work.updateFailed": "Не вдалося оновити сесію",
   "sessions.sidebar.session.pin.pinFailed": "Не вдалося закріпити сесію",

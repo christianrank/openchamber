@@ -912,6 +912,7 @@ export const dict: Record<I18nKey, string> = {
   "sessions.sidebar.work.title": "En curso",
   "sessions.sidebar.session.work.track": "Seguir como en curso",
   "sessions.sidebar.session.work.markDone": "Marcar como hecho",
+  "sessions.sidebar.session.work.dismissDoneHint": "Descartar",
   "sessions.sidebar.session.work.doneSuggested": "Parece terminado",
   "sessions.sidebar.session.work.updateFailed": "No se pudo actualizar la sesión",
   "sessions.sidebar.session.pin.pinFailed": "No se pudo anclar la sesión",

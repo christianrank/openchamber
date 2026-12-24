@@ -2,7 +2,7 @@ import { afterAll, afterEach, beforeEach, expect, mock, spyOn, test } from 'bun:
 import React, { act } from 'react';
 import type { Root } from 'react-dom/client';
 import { Window } from 'happy-dom';
-import type { Session } from '@/lib/opencode/model';
+import type { Metadata, Session } from '@/lib/opencode/model';
 import type { SessionMenuSlots } from '@/components/session/sidebar/sessions/sessionMenuSlots';
 
 const browser = new Window({ url: 'http://localhost' });
@@ -245,4 +245,33 @@ test('offers restore for an archived subsession whose parent is active', async (
   useGlobalSessionsStore.getState().upsertSession({ ...session('target', 2), parentID: 'parent' });
   await renderMenu();
   expect(retentionButton()?.textContent).toBe('Restore');
+});
+
+test('offers Dismiss “Looks done” only while the session looks done, and puts it back when saving fails', async () => {
+  const dismissItem = () => [...document.querySelectorAll('button')].find((button) => button.textContent === 'Dismiss “Looks done”');
+  const inWork = (work: Metadata): Session => ({
+    ...session('target'),
+    time: { created: 1, updated: 1, idle: 100 },
+    metadata: { openchamber: { work } },
+  });
+  const initialHint = useUIStore.getState().sessionDoneHintEnabled;
+  const fetchMock = spyOn(globalThis, 'fetch').mockImplementation(Object.assign(async () => Response.json({ error: 'down' }, { status: 500 }), { preconnect: noop }));
+  try {
+    useGlobalSessionsStore.getState().upsertSession(inWork({ state: 'open', openedAt: 5 }));
+    await renderMenu();
+    expect(document.body.textContent).toContain('Mark done');
+    expect(dismissItem()).toBeUndefined();
+    await act(async () => useGlobalSessionsStore.getState().upsertSession(inWork({ state: 'open', openedAt: 5, suggestDoneAt: 150 })));
+    expect(dismissItem()).toBeDefined();
+    await act(async () => useUIStore.setState({ sessionDoneHintEnabled: false }));
+    expect(dismissItem()).toBeUndefined();
+    await act(async () => useUIStore.setState({ sessionDoneHintEnabled: true }));
+
+    await act(async () => dismissItem()?.click());
+    expect(errorMessages).toEqual(["Couldn't update the session"]);
+    expect(dismissItem()).toBeDefined();
+  } finally {
+    fetchMock.mockRestore();
+    await act(async () => useUIStore.setState({ sessionDoneHintEnabled: initialHint }));
+  }
 });

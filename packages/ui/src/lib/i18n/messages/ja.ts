@@ -908,6 +908,7 @@ export const dict: Record<I18nKey, string> = {
   'sessions.sidebar.work.title': '作業中',
   'sessions.sidebar.session.work.track': '作業中として追跡',
   'sessions.sidebar.session.work.markDone': '完了にする',
+  'sessions.sidebar.session.work.dismissDoneHint': '閉じる',
   'sessions.sidebar.session.work.doneSuggested': '完了したようです',
   'sessions.sidebar.session.work.updateFailed': 'セッションを更新できませんでした',
   'sessions.sidebar.session.pin.pinFailed': 'セッションをピン留めできませんでした',

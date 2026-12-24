@@ -928,6 +928,7 @@ export const dict: Record<I18nKey, string> = {
   'sessions.sidebar.work.title': '進行中',
   'sessions.sidebar.session.work.track': '作為進行中追蹤',
   'sessions.sidebar.session.work.markDone': '標記為完成',
+  'sessions.sidebar.session.work.dismissDoneHint': '忽略',
   'sessions.sidebar.session.work.doneSuggested': '看起來已完成',
   'sessions.sidebar.session.work.updateFailed': '無法更新工作階段',
   'sessions.sidebar.session.pin.pinFailed': '無法釘選工作階段',

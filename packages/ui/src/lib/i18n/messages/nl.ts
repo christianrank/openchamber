@@ -903,6 +903,7 @@ export const dict: LocaleDictionary = {
   'sessions.sidebar.work.title': 'In bewerking',
   'sessions.sidebar.session.work.track': 'Markeren als in bewerking',
   'sessions.sidebar.session.work.markDone': 'Markeer als afgerond',
+  'sessions.sidebar.session.work.dismissDoneHint': 'Negeren',
   'sessions.sidebar.session.work.doneSuggested': 'Lijkt afgerond',
   'sessions.sidebar.session.work.updateFailed': 'Sessie kon niet worden bijgewerkt',
   'sessions.sidebar.session.pin.pinFailed': 'Sessie kon niet worden vastgezet',

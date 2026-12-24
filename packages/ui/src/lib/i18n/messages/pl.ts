@@ -720,6 +720,7 @@ export const dict: Record<I18nKey, string> = {
   'sessions.sidebar.work.title': 'W toku',
   'sessions.sidebar.session.work.track': 'Śledź jako w toku',
   'sessions.sidebar.session.work.markDone': 'Oznacz jako gotowe',
+  'sessions.sidebar.session.work.dismissDoneHint': 'Odrzuć',
   'sessions.sidebar.session.work.doneSuggested': 'Wygląda na gotowe',
   'sessions.sidebar.session.work.updateFailed': 'Nie udało się zaktualizować sesji',
   'sessions.sidebar.session.pin.pinFailed': 'Nie udało się przypiąć sesji',

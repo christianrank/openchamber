@@ -27,6 +27,7 @@ type SessionRowMenusInput = {
   pinBlocksWork: boolean;
   isInWork: boolean;
   toggleWork: () => void;
+  dismissDoneHint: (() => void) | null;
   projectId?: string | null;
   sessionProjectId: string | null | undefined;
   folderOwnerKey?: string | null;
@@ -63,6 +64,7 @@ export function useSessionRowMenus({
   pinBlocksWork,
   isInWork,
   toggleWork,
+  dismissDoneHint,
   projectId,
   sessionProjectId,
   folderOwnerKey,
@@ -120,7 +122,7 @@ export function useSessionRowMenus({
       archived={archivedBucket && Boolean(session.time?.archived)}
       pinned={isPinnedSession}
       worktreePin={worktreePin}
-      work={canTrackWork ? { inWork: isInWork, toggle: toggleWork } : pinBlocksWork ? 'blocked-by-pin' : null}
+      work={canTrackWork ? { inWork: isInWork, toggle: toggleWork, dismissDoneHint } : pinBlocksWork ? 'blocked-by-pin' : null}
       projectId={projectId ?? null}
       currentWorktree={currentWorktreeMetadata}
       descendants={collectNodeDescendantSessions(node)}

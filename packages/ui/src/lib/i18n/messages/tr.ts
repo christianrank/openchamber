@@ -820,6 +820,7 @@ export const dict = {
   'sessions.sidebar.work.title': 'Devam eden',
   'sessions.sidebar.session.work.track': 'Devam eden iş olarak izle',
   'sessions.sidebar.session.work.markDone': 'Tamamlandı olarak işaretle',
+  'sessions.sidebar.session.work.dismissDoneHint': 'Yok say',
   'sessions.sidebar.session.work.doneSuggested': 'Tamamlanmış görünüyor',
   'sessions.sidebar.session.work.updateFailed': 'Oturum güncellenemedi',
   'sessions.sidebar.session.pin.pinFailed': 'Oturum sabitlenemedi',

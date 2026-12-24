@@ -745,6 +745,7 @@ export const dict: LocaleDictionary = {
   'sessions.sidebar.work.title': 'En cours',
   'sessions.sidebar.session.work.track': 'Suivre comme en cours',
   'sessions.sidebar.session.work.markDone': 'Marquer comme terminé',
+  'sessions.sidebar.session.work.dismissDoneHint': 'Ignorer',
   'sessions.sidebar.session.work.doneSuggested': 'Semble terminé',
   'sessions.sidebar.session.work.updateFailed': 'Impossible de mettre à jour la session',
   'sessions.sidebar.session.pin.pinFailed': 'Impossible d\'épingler la session',

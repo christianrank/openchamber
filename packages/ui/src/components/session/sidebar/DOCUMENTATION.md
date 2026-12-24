@@ -1185,7 +1185,14 @@ the glyph draws small), quick archive/delete, the menu. Pin/unpin lives in the
 menu only. Touch layouts (`alwaysShowActions`) keep Track / Done in the menu.
 At rest a row in work shows a grey check only while Jev's done hint is
 current (`isDoneSuggested`) and the done hint setting is on; the composer shows
-the same hint as a top row (`components/chat/SessionDoneHintRow.tsx`). The phone's session swipe actions
+the same hint as a top row (`components/chat/SessionDoneHintRow.tsx`). While the
+mark shows, the row's menu (and the header's, the same component) offers Dismiss
+“Looks done”, named in full because a bare Dismiss there reads as acting on the
+session, and the composer row offers Dismiss after Mark done
+(`dismissSessionDoneHint`): it removes only the mark,
+the session stays in work, and the next finished turn may bring the mark back.
+The phone's own row menu and swipe actions have no Dismiss; its composer row
+does. The phone's session swipe actions
 run left to right by how often they are used on a phone: archive, pin
 (top-level rows), Track / Done (rows that are works, feature on), delete, rename;
 AI rename sits inside the rename editor. Phone rows also show the goal glyph and the permission/question badges

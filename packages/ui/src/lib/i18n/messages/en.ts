@@ -907,6 +907,7 @@ export const dict = {
   'sessions.sidebar.work.title': 'In work',
   'sessions.sidebar.session.work.track': 'Track as in work',
   'sessions.sidebar.session.work.markDone': 'Mark done',
+  'sessions.sidebar.session.work.dismissDoneHint': 'Dismiss',
   'sessions.sidebar.session.work.doneSuggested': 'Looks done',
   'sessions.sidebar.session.work.updateFailed': 'Couldn\'t update the session',
   'sessions.sidebar.session.pin.pinFailed': 'Couldn\'t pin the session',
