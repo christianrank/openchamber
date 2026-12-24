@@ -27,7 +27,6 @@ export const relativeTime = (t: Translate, at: number, now: number): string => {
 
 type LeadItems = { digest: ReturnType<typeof getLeadDigest>; stored: ReturnType<typeof getStoredLeadDigest> };
 
-// `digest` keeps the objects of `stored`, so both are reused or replaced together.
 const itemsByMetadata = new WeakMap<NonNullable<Session['metadata']>, LeadItems>();
 function leadItemsSelector() {
   let previous: LeadItems | undefined;

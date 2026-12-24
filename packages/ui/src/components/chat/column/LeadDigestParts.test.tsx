@@ -106,7 +106,7 @@ test('team messages share the open queue and stay in place through both stages o
         strategy: { enabled: false, running: false, error: null, lastReviewAt: null } },
       busy: null, failed: false, settingsOpen: false, setSettingsOpen: () => {}, reload: () => {}, run: async () => {},
     };
-    return render(<LeadScope directory="/repo" sessionId={sessionId} overview={overview} summaryTab={false}
+    return render(<LeadScope owner="lead" directory="/repo" sessionId={sessionId} overview={overview} summaryTab={false}
       news={[]} count={0} questions={null} send={null}>{null}</LeadScope>);
   };
   await show(1);
