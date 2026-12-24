@@ -47,9 +47,13 @@ As observacións din feitos sobre o cambio e non din nada de se o código está 
 | Preparados | Só o que entraría nun commit agora mesmo |
 | Sen preparar | A árbore de traballo e os ficheiros novos |
 | Esta rama | Cada commit desta rama que non está na súa base |
+| Commit | Un só commit da rama actual, comparado co anterior |
+| Intervalo de commits | Todos os commits desde o primeiro que escollas ata o último |
 | Pull request | O cambio tal como está no seu servidor (GitHub, GitLab, Gitea, Forgejo, ou o último patchset de Gerrit) |
 
 **Esta rama** non son "os commits sen enviar": é todo o que a rama engade á súa base, enviado ou non. Así que despois de facer commit pero antes de facer push, esta e a pull request difiren a propósito: unha amosa o que fixeches, a outra o que ven agora os revisores.
+
+**Intervalo de commits** inclúe tanto o primeiro commit como o último, e un merge entre eles achega todo o que fusionou; os cambios sen confirmar quedan fóra.
 
 Cada ámbito gárdase por separado, así que cambiar entre eles nunca perde nada.
 

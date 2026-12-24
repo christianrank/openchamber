@@ -179,7 +179,8 @@ A comment on a commit, a branch comparison or a change request names lines of a
 version that is published or historical, so the file on disk is a different
 version and may not have those lines at all. `useOpenCommentSource` therefore
 sends the three origins to the comparison's diff; only a comment on uncommitted
-changes or a file quote opens a file. Always opening the file was rejected as
+changes or a file quote opens a file. A commit range exists only in the
+walkthrough, so its comment has no opener. Always opening the file was rejected as
 wrong rather than imprecise: it would show text the comment never quoted. A turn
 comment goes through the turn's own diff, never a branch comparison, so it
 cannot relabel "Last turn"; without a recorded turn it has no opener.

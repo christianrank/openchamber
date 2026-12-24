@@ -47,9 +47,13 @@ Obserwacje podają fakty o zmianie i nic nie mówią o tym, czy kod jest poprawn
 | W poczekalni | Tylko to, co trafiłoby teraz do commita |
 | Poza poczekalnią | Drzewo robocze i nowe pliki |
 | Ta gałąź | Wszystkie commity gałęzi, których nie ma w jej bazie |
+| Commit | Jeden commit bieżącej gałęzi, porównany z poprzednim |
+| Zakres commitów | Wszystkie commity od pierwszego, który wybierzesz, do ostatniego |
 | Pull request | Zmiana w postaci, w jakiej istnieje na swoim hoście (GitHub, GitLab, Gitea, Forgejo albo najnowszy zestaw poprawek w Gerrit) |
 
 **Ta gałąź** to nie „commity bez pusha", lecz wszystko, co gałąź dokłada do swojej bazy — niezależnie od pusha. Dlatego po commicie, a przed pushem, ona i pull request celowo się różnią: jedno pokazuje, co zrobiłeś, drugie to, co widzą teraz recenzenci.
+
+**Zakres commitów** obejmuje zarówno pierwszy, jak i ostatni commit, a merge pomiędzy nimi wnosi wszystko, co scalił; niezatwierdzone zmiany nie wchodzą w zakres.
 
 Każdy zakres jest zapisywany osobno, więc przełączanie między nimi niczego nie gubi.
 

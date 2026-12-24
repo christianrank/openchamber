@@ -36,7 +36,7 @@ export interface WalkthroughEntry {
   } | null;
 }
 
-const EMPTY_ENTRY: WalkthroughEntry = {
+export const EMPTY_ENTRY: WalkthroughEntry = {
   status: 'idle',
   stage: null,
   result: null,
@@ -48,6 +48,7 @@ export const walkthroughSourceKey = (source: WalkthroughSource): string => {
   if (source.kind === 'working-tree') return `working-tree:${source.scope}`;
   if (source.kind === 'branch') return `branch:${source.baseRef}...${source.headRef}`;
   if (source.kind === 'commit') return `commit:${source.hash}`;
+  if (source.kind === 'range') return `range:${source.from}..${source.to}`;
   const pr = source.sourceRepo ? `pr:${joinProjectPath(source.sourceRepo.owner, source.sourceRepo.repo)}:${source.number}` : `pr:${source.number}`;
   return source.revision ? `${pr}@${source.revision}` : pr;
 };

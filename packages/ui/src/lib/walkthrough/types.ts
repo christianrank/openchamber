@@ -7,6 +7,7 @@ export type WalkthroughSource =
   | { kind: 'working-tree'; scope: WalkthroughWorkingTreeScope }
   | { kind: 'branch'; baseRef: string; headRef: string }
   | { kind: 'commit'; hash: string }
+  | { kind: 'range'; from: string; to: string }
   | { kind: 'pr'; number: number; sourceRepo?: { owner: string; repo: string }; revision?: string; linked?: true };
 
 type WalkthroughLocalSource = Exclude<WalkthroughSource, { kind: 'pr' }>;

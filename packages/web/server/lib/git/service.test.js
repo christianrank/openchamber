@@ -8645,6 +8645,13 @@ describe.runIf(canRunGit())('commit comparisons', () => {
     expect(patch).not.toContain('main.txt');
   });
 
+  it('answers an empty history for a branch without commits, and still refuses an unknown one', async () => {
+    const repository = createTempDir();
+    runGit(repository, ['init', '-b', 'next']);
+    expect(await getLog(repository, { maxCount: 50, to: 'refs/heads/next' })).toEqual({ all: [], latest: null, total: 0 });
+    await expect(getLog(repository, { maxCount: 50, to: 'refs/heads/other' })).rejects.toThrow(/not found/);
+  });
+
   it('limits current-branch history to 50 commits without including another branch', async () => {
     const { repository } = createRepositoryWithRemote();
     runGit(repository, ['checkout', '-b', 'other']);

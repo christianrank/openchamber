@@ -93,6 +93,7 @@ import { pluginsGridI18n } from './plugins-grid.i18n';
 import { integrationsCatalogI18n } from './integrations-catalog.i18n';
 import { diffFindI18n } from './diff-find.i18n';
 import { diffReviewedI18n } from './diff-reviewed.i18n';
+import { commitRangeI18n } from './commit-range.i18n';
 import { gitRepositoriesI18n } from './git-repositories.i18n';
 import { contextWindowI18n } from './context-window.i18n';
 import { usageHistoryI18n } from './usage-history.i18n';
@@ -337,6 +338,7 @@ export const dict: Record<I18nKey, string> = {
   ...integrationsCatalogI18n['pl'],
   ...diffFindI18n['pl'],
   ...diffReviewedI18n['pl'],
+  ...commitRangeI18n['pl'],
   ...gitRepositoriesI18n['pl'],
   ...contextWindowI18n['pl'],
   ...usageHistoryI18n['pl'],

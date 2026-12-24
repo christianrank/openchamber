@@ -566,7 +566,9 @@ review out with the controls in `walkthrough/WalkthroughControls.tsx`, so a
 walkthrough behaves the same on every surface. The panel header never wraps:
 `useToolbarFit` collapses it in steps (labels, then the options into "More",
 then the step arrows and Generate, then the scope label), with the CSS in
-`index.css`. A comparison picker that does not fit truncates its name inside
+`index.css`. A commit range puts two pickers in that row, so it takes one more
+step: the step list and the unreviewed filter move into "More", which lists them
+for a range at every width. A comparison picker that does not fit truncates its name inside
 its own box, and the fit watches that clipped name, so the next step is taken
 instead of stopping while the picker draws over its neighbour; a name clipped
 by the picker's own width ceiling (12rem scaled by spacing density, like its

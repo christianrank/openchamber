@@ -123,6 +123,7 @@ written against staged code never silently re-anchors onto an unstaged edit.
 | `working-tree` (`all` \| `staged` \| `working`) | `staged`, `working` | Untracked files are fetched individually because `git diff` omits them |
 | `branch` | `branch` | `getRangeDiff` with `includeWorkingTree: true` compares the selected merge base with current files, including committed and local work in one net diff |
 | `commit` | `commit` | `getCommitDiff` compares the full selected commit hash with its first parent; root commits compare with an empty tree |
+| `range` | `range` | `getCommitRangeDiff` compares the first parent of `from` (the empty tree for a root commit) with `to`, so both commits are included. Committed content only |
 | `pr` | `pr:<number>` | The provider's committed pull-request diff, without local working-tree changes. Every read carries a validated repository binding context |
 
 Changes, mobile Changes and walkthrough resolve the current branch's base
@@ -155,6 +156,13 @@ keys their cache entries and generation jobs as `commit:<hash>`, so reviews of
 different commits cannot overwrite each other. Existing source keys keep their
 format. Commit reads have no working-tree freshness dependency, and selecting a
 commit never starts model generation.
+
+A `range` source names its first and last commit by full hash and is keyed
+`range:<from>..<to>`. It is a net diff of two states: a merge inside the range
+brings in everything it merged, and a first commit on a merged side branch also
+brings in what the main line gained since that branch was cut. A `from` outside
+the history of `to` is refused with `400`, because the diff of two diverged
+commits would show the other side's work as removed.
 
 The Git module owns exact-ref and working-tree comparison semantics. Local and
 remote bases remain distinct, and a checkout during a branch review requires
@@ -648,6 +656,12 @@ Git's `CommitDiffOptions` accepts that result because `resolveCommitHash` valida
 normalization results and symbol coercion failures retain their existing behavior.
 The lowercase accessor is read once and invoked with the original hash receiver;
 the function's own `call` property does not participate in invocation.
+
+### Why a commit range is its own source kind and not a branch source
+
+A branch source always includes the working tree, requires its head to be checked
+out, and follows the branch's current base. A range reads two fixed commits, so it
+stays the same when the branch moves or another one is checked out.
 
 ### Why cache consumers retain shallow validation
 

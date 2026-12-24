@@ -359,11 +359,14 @@ The initial width is separate from the component's minimum resize width.
 `useCommitSelectionStore.ts` shares the selected commit between desktop/mobile
 Changes and walkthrough. Choices are session-only and keyed by runtime, directory, and
 checked-out branch, with at most 100 remembered choices. The picker history
-belongs to `useCommitComparison`, loads only while Commit mode is active, and
+belongs to `useCommitHistory`, loads only while a commit picker is shown, and
 is limited to the latest 50 commits. History failure stays distinct from an
 empty list; stale directory/runtime requests cannot replace current history or
 selection. A refreshed list preserves an explicit selection even when newer
-commits have pushed it beyond the latest 50.
+commits have pushed it beyond the latest 50. `useCommitComparison` selects the
+newest commit by default, in `useCommitHistory`'s `onLoaded`. That callback must be
+stable, because a new one reads the history again. The walkthrough's commit range is a separate choice
+under the same key (`ranges`) and never writes that shared selection.
 
 `hooks/useGitComparison.ts` owns the local file-list state used by desktop and
 mobile comparisons. Its key contains runtime, directory, and the complete
