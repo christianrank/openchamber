@@ -17,6 +17,7 @@ import type { SquadPage } from './LeadPool';
 import { LeadSection } from './LeadSection';
 import { useLeadDate } from './useLeadDate';
 import { directionLabel, leadPresentation } from './leadPresentation';
+import { useTakeLeadQuestionsRequest } from '@/hooks/useLeadOverview';
 import { useDirection, type DirectionPreview, type OverviewState } from './useOverview';
 
 type Selection = 'overview' | 'questions' | 'brief' | { id: string } | SquadPage;
@@ -65,7 +66,8 @@ export function LeadScope(props: React.ComponentProps<typeof LeadPages>) {
   return <LeadPages key={JSON.stringify([props.directory, props.sessionId])} {...props} />;
 }
 
-function LeadPages({ overview, sessionId, directory, onNavigate, count, questions, send, children, news, summaryTab }: {
+function LeadPages({ owner, overview, sessionId, directory, onNavigate, count, questions, send, children, news, summaryTab }: {
+  owner: string;
   directory: string;
   summaryTab: boolean;
   overview: OverviewState; sessionId: string; onNavigate?: () => void; count: number; news: { text: string; at: number }[];
@@ -79,6 +81,7 @@ function LeadPages({ overview, sessionId, directory, onNavigate, count, question
   const overviewTitle = t(summaryTab ? 'chat.questionCard.summaryTab' : 'overview.title');
   const { current, visit, select, back, scroll } = useLeadPages<Selection>('overview', overviewTitle);
   const { selection } = current;
+  useTakeLeadQuestionsRequest(owner, () => select(count > 0 ? 'questions' : 'overview'));
   const directions = overview.data?.directions ?? [];
   const wide = !mobile && wideEnough;
   const section = selection === 'overview' || selection === 'brief' || selection === 'questions' ? undefined : selection;

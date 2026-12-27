@@ -20,6 +20,7 @@ import {
   areAllWorkStatusSectionsHidden,
   isExtensionSectionId,
   isWorkStatusSectionVisible,
+  keepUnlistedSectionsInPlace,
   resolveWorkStatusSectionOrder,
   type WorkStatusPanelSectionId,
 } from './sections';
@@ -104,9 +105,7 @@ export const WorkStatusSectionsDialog: React.FC<{
     const from = sectionOrder.findIndex((id) => id === active.id);
     const to = sectionOrder.findIndex((id) => id === over.id);
     if (from < 0 || to < 0) return;
-    const next = arrayMove(sectionOrder, from, to);
-    const shown = new Set<string>(next);
-    setSectionOrder([...next, ...storedOrder.filter((id) => !shown.has(id))]);
+    setSectionOrder(keepUnlistedSectionsInPlace(arrayMove(sectionOrder, from, to), storedOrder));
   };
   const accessibility = React.useMemo(() => {
     const position = (activeId: string | number, overId: string | number = activeId) => {
