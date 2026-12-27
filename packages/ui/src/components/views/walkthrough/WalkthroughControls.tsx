@@ -24,6 +24,7 @@ import { requestOpenCodeTrust } from '@/lib/opencodeTrust';
 import { type WalkthroughExportFormat, walkthroughExportFile } from '@/lib/walkthrough/export';
 import type { WalkthroughView } from '@/lib/walkthrough/model';
 import { cn } from '@/lib/utils';
+import { INTERFACE_LANGUAGE, type WalkthroughLanguage } from '@/stores/useWalkthroughLanguageStore';
 import type { WalkthroughReviewView } from './fullyOutdatedView';
 import type { WalkthroughReview } from './useWalkthroughReview';
 import { useWalkthroughBlockedText } from './useWalkthroughBlockedText';
@@ -77,12 +78,15 @@ export const WalkthroughLanguagePicker = ({
           {t('walkthrough.language.menuLabel')}
         </DropdownMenuLabel>
         <DropdownMenuRadioGroup
-          value={review.activeLanguage}
-          onValueChange={(value) => {
+          value={review.languageChoice}
+          onValueChange={(value: WalkthroughLanguage) => {
             setOpen(false);
-            review.selectLanguage(value);
+            void review.selectLanguage(value);
           }}
         >
+          <DropdownMenuRadioItem value={INTERFACE_LANGUAGE}>
+            {t('walkthrough.language.interface')}
+          </DropdownMenuRadioItem>
           {locales.map((value: Locale) => (
             <DropdownMenuRadioItem key={value} value={value}>
               {label(value)}

@@ -62,6 +62,8 @@
 
 `referencePreviewNewestFirst` and `referencePreviewCollapseDescription` are the item preview's display switches, profile preferences off by default. Their registry entries live in `referencePreviewDisplayFields.ts`. Their live copy is `useReferencePreviewDisplayStore`, which remembers the host the same way and drops its values when another host becomes current, so a host whose read carries neither key, a fresh one or one returned to after its profile was reset, shows both off; the preview's display menu writes them through `updateDesktopSettings`.
 
+`walkthroughLanguage` is the language last picked in the walkthrough panel, or `interface` to follow the interface language. `interface` is stored as a value because sync skips omitted profile keys, so clearing the key would leave other open clients on the old language. Its live copy is `useWalkthroughLanguageStore`, which remembers its host like the transcription prompt; the picker writes it through `updateDesktopSettings`, and it has no Settings control.
+
 `mcpSwitchRuntimeOnly` is a profile preference, off by default, whose live copy is `useMcpSwitchModeStore`, a persisted value per instance. It opts into `defaultOnRead`, so a successful read without the key turns it off and a failed read keeps the instance's last value. The MCP page's checkbox writes it through `updateDesktopSettings`.
 
 `selectionQuickReplies` is a shared profile preference edited in Chat → Composer → Sending. It starts with one thumbs-up reply, `Sounds good`, and holds up to five `{ icon, prompt }` entries. Each button attaches the selected text and its trimmed prompt as a `chat-quote` draft. An explicit empty list hides all quick replies. The sanitizer keeps only known icons and caps the prompt length.
