@@ -47,9 +47,13 @@ Observações afirmam fatos sobre a mudança e não dizem nada sobre o código e
 | No stage | Só o que iria para um commit agora |
 | Fora do stage | Árvore de trabalho e arquivos novos |
 | Este branch | Todos os commits do branch que não estão na base |
+| Commit | Um único commit do branch atual, comparado com o anterior |
+| Intervalo de commits | Todos os commits, do primeiro que você escolher até o último |
 | Pull request | A mudança como ela existe no host (GitHub, GitLab, Gitea, Forgejo ou o último patchset do Gerrit) |
 
 **Este branch** não quer dizer "commits sem push": é tudo o que o branch acrescenta à sua base, com push ou sem. Por isso, depois do commit e antes do push, ele e o pull request divergem de propósito: um mostra o que você fez, o outro o que os revisores veem agora.
+
+**Intervalo de commits** inclui tanto o primeiro quanto o último commit, e um merge entre eles traz tudo o que mesclou; as mudanças sem commit ficam de fora.
 
 Cada escopo é guardado separadamente, então alternar entre eles nunca perde nada.
 

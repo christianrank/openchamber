@@ -47,9 +47,13 @@ Gözlemler değişiklikle ilgili olguları söyler ve kodun doğru olup olmadı�
 | Staged | Şu anda commit'e girecek olanlar. |
 | Unstaged | Working tree ve yeni dosyalar. |
 | This branch | Bu branch'in base'inde olmayan tüm commit'leri. |
+| Commit | Mevcut branch'teki tek bir commit, bir önceki commit ile karşılaştırılır. |
+| Commit range | Seçtiğiniz ilk commit'ten son commit'e kadar tüm commit'ler. |
 | Pull request | Sunucusundaki haliyle değişiklik (GitHub, GitLab, Gitea, Forgejo ya da Gerrit'in son yama seti). |
 
 **This branch**, "push edilmemiş commit'ler" demek değildir. Branch'in base'ine eklediği her şeydir, push edilmiş olsun olmasın. Bu yüzden commit ettikten ama push etmeden önce, bu görünüm ile pull request bilerek farklı olur. Biri yaptığınızı, diğeri inceleyenlerin şu anda gördüğünü gösterir.
+
+**Commit range** hem ilk hem son commit'i içerir. Aradaki bir merge, birleştirdiği her şeyi de getirir. Commit edilmemiş değişiklikler dahil değildir.
 
 Her kapsam ayrı saklanır. Aralarında geçiş yapmak hiçbir şeyi kaybettirmez.
 

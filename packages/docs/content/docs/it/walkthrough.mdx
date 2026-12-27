@@ -47,9 +47,13 @@ Le osservazioni descrivono fatti sulla modifica e non dicono nulla sulla corrett
 | In stage | Solo ciò che finirebbe in un commit in questo momento |
 | Fuori stage | La working tree e i nuovi file |
 | Questo branch | Ogni commit di questo branch che non è nel branch di base |
+| Commit | Un singolo commit del branch corrente, confrontato con quello precedente |
+| Intervallo di commit | Tutti i commit dal primo che scegli fino all'ultimo |
 | Pull request | La modifica così com'è sul suo host (GitHub, GitLab, Gitea, Forgejo, o l'ultimo patchset di Gerrit) |
 
 **Questo branch** non significa "commit non ancora pushati": è tutto ciò che il branch aggiunge alla sua base, pushato o no. Quindi dopo un commit ma prima del push, questo ambito e la pull request differiscono di proposito: uno mostra cosa hai fatto, l'altra ciò che i revisori vedono in questo momento.
+
+**Intervallo di commit** include sia il primo sia l'ultimo commit, e un merge nel mezzo porta con sé tutto ciò che ha unito; le modifiche non committate restano fuori.
 
 Ogni ambito viene conservato separatamente, quindi passare dall'uno all'altro non fa perdere nulla.
 

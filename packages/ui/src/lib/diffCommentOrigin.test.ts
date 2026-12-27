@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 
 import { pullRequestSourceOf } from './commentLocation';
 import {
-    changeRequestMoved, describeDiffCommentOrigin, diffCommentOriginFromSource, diffCommentOriginKey, fileWithDiffCommentOrigin, sameCommentOrigin,
+    changeRequestMoved, describeDiffCommentOrigin, diffCommentOriginFromSource, diffCommentOriginKey, diffCommentOriginSchema, fileWithDiffCommentOrigin, sameCommentOrigin,
 } from './diffCommentOrigin';
 
 describe('diff comment origin', () => {
@@ -101,6 +101,27 @@ describe('diff comment origin', () => {
         }
         expect(diffCommentOriginFromSource({ kind: 'pr', number: 7, sourceRepo: { owner: '', repo: 'project' } }))
             .toMatchObject({ repository: 'project' });
+    });
+
+    test('a commit range names both commits to the agent and is no other diff', () => {
+        const [from, to] = ['a'.repeat(40), 'b'.repeat(40)];
+        const origin = diffCommentOriginFromSource({ kind: 'range', from, to }, undefined, '/repo');
+        expect(diffCommentOriginSchema.parse(origin)).toEqual({ kind: 'range', from, to, directory: '/repo' });
+        if (!origin) throw new Error('expected a range origin');
+        expect(describeDiffCommentOrigin(origin)).toBe('in the combined changes from commit aaaaaaaaaa through commit bbbbbbbbbb, both commits included');
+        expect(fileWithDiffCommentOrigin('app.ts', origin)).toBe('app.ts (aaaaaaaaaa..bbbbbbbbbb)');
+
+        const others = [
+            { kind: 'range' as const, from, to: 'c'.repeat(40) },
+            { kind: 'range' as const, from: 'c'.repeat(40), to },
+            { kind: 'commit' as const, hash: to },
+        ];
+        expect(sameCommentOrigin(origin, { kind: 'range', from, to })).toBe(true);
+        for (const other of others) {
+            expect(sameCommentOrigin(origin, other)).toBe(false);
+            expect(sameCommentOrigin(other, origin)).toBe(false);
+            expect(diffCommentOriginKey(other)).not.toBe(diffCommentOriginKey(origin));
+        }
     });
 
     test('a comparison origin names the repository it was read in', () => {

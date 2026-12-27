@@ -133,7 +133,9 @@ export function buildPrompt({ digest, fileCount, hunkCount, source, previousWalk
       ? `All work on branch "${source.headRef}" that is not in "${source.baseRef}". Changes merged in from ${source.baseRef} are already excluded.`
       : source.kind === 'commit'
         ? `Only the changes introduced by commit ${source.hash}, relative to its first parent (or the empty tree for a root commit).`
-        : `Pull request #${source.number}.`;
+        : source.kind === 'range'
+          ? `The combined changes from commit ${source.from} through commit ${source.to}, both included: the state before the first commit compared with the state after the last one. Merges in between bring in what they merged. Uncommitted changes are not part of it.`
+          : `Pull request #${source.number}.`;
 
   const prompt = `The change: ${sourceLine}
 

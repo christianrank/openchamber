@@ -2,6 +2,7 @@ export type WalkthroughSource =
   | { kind: 'working-tree'; scope: 'all' | 'staged' | 'working' }
   | { kind: 'branch'; baseRef: string; headRef: string }
   | { kind: 'commit'; hash: unknown }
+  | { kind: 'range'; from: string; to: string }
   | {
     kind: 'pr';
     number: number;

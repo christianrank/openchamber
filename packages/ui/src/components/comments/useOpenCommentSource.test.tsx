@@ -152,6 +152,16 @@ test('a turn comment opens that turn, and offers nothing when the turn is unknow
     expect(useUIStore.getState().pendingCommentLocation).toBeNull();
 });
 
+test('a commit range comment offers no opener and opens nothing, since Changes shows no range', async () => {
+    await render(await webAPIs());
+    const origin = { kind: 'range' as const, from: 'a'.repeat(40), to: 'b'.repeat(40) };
+
+    expect(source.canOpen({ source: 'diff', origin })).toBe(false);
+    await act(async () => source.open({ fileLabel: 'src/app.ts', startLine: 5, origin }));
+    expect(tabs()).toEqual([]);
+    expect(useUIStore.getState().pendingCommentLocation).toBeNull();
+});
+
 test('VS Code opens a file comment in its editor, and offers no comparison it cannot show', async () => {
     const opened: Array<[string, number | undefined]> = [];
     await render(await vscodeAPIs(opened));

@@ -11,6 +11,7 @@ export const diffCommentOriginSchema = z.discriminatedUnion('kind', [
     z.object({ kind: z.literal('working-tree'), staged: z.boolean().optional() }),
     z.object({ kind: z.literal('turn'), turnId: z.string().min(1).optional() }),
     z.object({ kind: z.literal('commit'), hash: z.string().min(1), directory: z.string().min(1).optional() }),
+    z.object({ kind: z.literal('range'), from: z.string().min(1), to: z.string().min(1), directory: z.string().min(1).optional() }),
     z.object({ kind: z.literal('branch'), baseRef: z.string().min(1), headRef: z.string().min(1), directory: z.string().min(1).optional() }),
     z.object({
         kind: z.literal('change-request'),
@@ -40,6 +41,8 @@ export function diffCommentOriginFromSource(
             return { kind: 'working-tree', staged: source.scope === 'staged' ? true : undefined };
         case 'commit':
             return { kind: 'commit', hash: source.hash, ...where };
+        case 'range':
+            return { kind: 'range', from: source.from, to: source.to, ...where };
         case 'branch':
             return { kind: 'branch', baseRef: source.baseRef, headRef: source.headRef, ...where };
         case 'pr': {
@@ -62,6 +65,8 @@ export function diffCommentOriginKey(origin: DiffCommentOrigin | undefined): str
             return `turn:${origin.turnId ?? ''}`;
         case 'commit':
             return `commit:${origin.hash}`;
+        case 'range':
+            return `range:${origin.from}..${origin.to}`;
         case 'branch':
             return `branch:${shortRef(origin.baseRef)}...${shortRef(origin.headRef)}`;
         case 'change-request':
@@ -75,6 +80,7 @@ export function sameCommentOrigin(
 ): boolean {
     if (!a || !b) return a === b;
     if (a.kind === 'commit') return b.kind === 'commit' && a.hash === b.hash;
+    if (a.kind === 'range') return b.kind === 'range' && a.from === b.from && a.to === b.to;
     if (a.kind === 'branch') {
         return b.kind === 'branch' && shortRef(a.baseRef) === shortRef(b.baseRef) && shortRef(a.headRef) === shortRef(b.headRef);
     }
@@ -104,6 +110,8 @@ function diffCommentOriginLabel(origin: DiffCommentOrigin): string | null {
             return null;
         case 'commit':
             return shortHash(origin.hash);
+        case 'range':
+            return `${shortHash(origin.from)}..${shortHash(origin.to)}`;
         case 'branch':
             return origin.headRef;
         case 'change-request':
@@ -121,6 +129,8 @@ export function describeDiffCommentOrigin(origin: DiffCommentOrigin): string {
             return 'in the changes an agent turn made, as recorded for that turn (the files may have changed since)';
         case 'commit':
             return `in commit ${shortHash(origin.hash)}`;
+        case 'range':
+            return `in the combined changes from commit ${shortHash(origin.from)} through commit ${shortHash(origin.to)}, both commits included`;
         case 'branch':
             return `in the changes of branch \`${origin.headRef}\` compared with \`${origin.baseRef}\``;
         case 'change-request': {

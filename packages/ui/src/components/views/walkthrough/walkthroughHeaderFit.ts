@@ -6,6 +6,7 @@ export const WALKTHROUGH_HEADER_FIT = {
     'data-walkthrough-header-tight',
     'data-walkthrough-header-minimal',
     'data-walkthrough-header-narrow',
+    'data-walkthrough-header-crowded',
   ],
   clippedText: `[${WALKTHROUGH_HEADER_PICKER_ATTRIBUTE}] > button > .truncate`,
   clippedTextCeilingRem: 12,

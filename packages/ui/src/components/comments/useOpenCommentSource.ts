@@ -33,7 +33,7 @@ export function useOpenCommentSource(directory: string | null) {
         const { origin } = comment;
         if (!origin || origin.kind === 'working-tree') return true;
         if (origin.kind === 'turn') return Boolean(origin.turnId && sessionId);
-        if (isVSCode) return false;
+        if (isVSCode || origin.kind === 'range') return false;
         if (origin.kind === 'branch' && (!origin.directory || normalizePath(origin.directory) === normalizePath(directory))) {
             return currentBranch !== null && shortRef(origin.headRef) === currentBranch;
         }
@@ -62,6 +62,8 @@ export function useOpenCommentSource(directory: string | null) {
             if (origin.turnId && sessionId) openTurnDiff({ directory, file: comment.fileLabel, sessionId, turnId: origin.turnId });
             return;
         }
+
+        if (origin.kind === 'range') return;
 
         const request: CommentLocationRequest = {
             runtimeKey: getRuntimeKey(),
