@@ -118,7 +118,7 @@ type BooleanSettingsKey =
   | 'confirmFileTreeMove' | 'layoutAnimations' | 'sidebarEdgePeekEnabled' | 'openLinksInBrowserPanel' | 'agentBrowserSharesLogins'
   | 'openTrackerLinksOnBoard' | 'diffWrapLines' | 'diffHideWhitespace' | 'allowPromptingSubagentSessions' | 'referencePreviewNewestFirst'
   | 'referencePreviewCollapseDescription'
-  | 'snippetPickerEnabled' | 'keepModelOnAgentSwitch' | 'showOpenCodeRestartConfirm' | 'sessionTabsEnabled' | 'sessionTabsPerWorkspace'
+  | 'snippetPickerEnabled' | 'keepModelOnAgentSwitch' | 'sessionTabsEnabled' | 'sessionTabsPerWorkspace'
   | 'terminalCloseOnExit' | 'terminalOpenOnProjectAction' | 'sessionRecapEnabled' | 'sessionSuggestionEnabled'
   | 'sessionWorkEnabled' | 'sessionWorkIncludesPinned' | 'sessionDoneHintEnabled' | 'sessionReviewOfferEnabled' | 'sessionGoalEnabled' | 'sessionGoalDefaultBudgetEnabled' | 'sessionCostAlertsEnabled'
   | 'collapsibleThinkingBlocks' | 'showTextJustificationActivity' | 'showDeletionDialog' | 'nativeNotificationsEnabled'
@@ -134,8 +134,8 @@ type BooleanSettingsKey =
   | 'sttCorrectTranscript' | (typeof ACCEPTED_BOOLEAN_KEYS)[number];
 
 type StringSettingsKey =
-  | 'themeId' | 'locale' | 'walkthroughLanguage' | 'lightThemeId' | 'darkThemeId' | 'splashBgLight' | 'splashFgLight' | 'splashBgDark'
-  | 'splashFgDark' | 'lastDirectory' | 'homeDirectory' | 'opencodeBinary' | 'outboundProxyUrl' | 'desktopUiPassword' | 'activeProjectId'
+  | 'themeId' | 'locale' | 'walkthroughLanguage' | 'lightThemeId' | 'darkThemeId'
+  | 'lastDirectory' | 'homeDirectory' | 'opencodeBinary' | 'outboundProxyUrl' | 'desktopUiPassword' | 'activeProjectId'
   | 'uiFont' | 'monoFont' | 'customUiFont' | 'customMonoFont' | 'uiFontWeight' | 'githubClientId' | 'githubScopes'
   | 'gitlabClientId' | 'fileEditorVimMappings' | 'tunnelProvider' | 'tunnelMode' | 'lastSelectedModel'
   | 'pwaAppName' | 'pwaOrientation' | 'mobileKeyboardMode' | 'browserProvider' | 'agentMemoryDreamingModel'
@@ -429,18 +429,6 @@ export const createSettingsHelpers = (dependencies: SettingsHelpersDependencies)
     if (isString(candidate.darkThemeId) && candidate.darkThemeId.length > 0) {
       result.darkThemeId = candidate.darkThemeId;
     }
-    if (isString(candidate.splashBgLight) && candidate.splashBgLight.trim().length > 0) {
-      result.splashBgLight = candidate.splashBgLight.trim();
-    }
-    if (isString(candidate.splashFgLight) && candidate.splashFgLight.trim().length > 0) {
-      result.splashFgLight = candidate.splashFgLight.trim();
-    }
-    if (isString(candidate.splashBgDark) && candidate.splashBgDark.trim().length > 0) {
-      result.splashBgDark = candidate.splashBgDark.trim();
-    }
-    if (isString(candidate.splashFgDark) && candidate.splashFgDark.trim().length > 0) {
-      result.splashFgDark = candidate.splashFgDark.trim();
-    }
     if (candidate.lastDirectory === '') {
       result.lastDirectory = '';
     } else if (isString(candidate.lastDirectory)) {
@@ -696,9 +684,6 @@ export const createSettingsHelpers = (dependencies: SettingsHelpersDependencies)
       result.allowPromptingSubagentSessions = candidate.allowPromptingSubagentSessions;
     }
     Object.assign(result, sanitizeAttachmentSaveMode(candidate));
-    if (isBoolean(candidate.showOpenCodeRestartConfirm)) {
-      result.showOpenCodeRestartConfirm = candidate.showOpenCodeRestartConfirm;
-    }
     if (isBoolean(candidate.sessionTabsEnabled)) {
       result.sessionTabsEnabled = candidate.sessionTabsEnabled;
     }
@@ -1300,14 +1285,8 @@ export const createSettingsHelpers = (dependencies: SettingsHelpersDependencies)
       securityScopedBookmarks: bookmarks,
       pinnedDirectories: normalizeStringArray(settings.pinnedDirectories),
       ...desktopFields,
-      showReasoningTraces:
-        isBoolean(settings.showReasoningTraces)
-          ? settings.showReasoningTraces
-          : sanitized.showReasoningTraces ?? false,
-      collapsibleThinkingBlocks:
-        isBoolean(settings.collapsibleThinkingBlocks)
-          ? settings.collapsibleThinkingBlocks
-          : sanitized.collapsibleThinkingBlocks ?? true,
+      showReasoningTraces: sanitized.showReasoningTraces ?? false,
+      collapsibleThinkingBlocks: sanitized.collapsibleThinkingBlocks ?? true,
     };
   };
 
