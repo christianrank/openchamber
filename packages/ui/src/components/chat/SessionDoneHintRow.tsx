@@ -2,7 +2,7 @@ import React from 'react';
 import { Icon } from '@/components/icon/Icon';
 import { dismissSessionDoneHint } from '@/components/session/sidebar/sessions/sessionWorkToggle';
 import { toast } from '@/components/ui';
-import { Button } from '@/components/ui/button';
+import { Button, ButtonFeedback } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useI18n } from '@/lib/i18n';
 import { leaveFinishedSessions } from '@/lib/sessionTabs';
@@ -55,11 +55,12 @@ export const SessionDoneHintRow: React.FC<SessionDoneHintRowProps> = React.memo(
                 variant="ghost"
                 size="sm"
                 disabled={pending}
+                aria-busy={pending}
                 onClick={() => { void handleMarkDone(); }}
                 onMouseDown={(event) => event.preventDefault()}
-                className="typography-meta shrink-0 text-status-success/80 hover:bg-transparent hover:text-status-success"
+                className="typography-meta shrink-0 text-status-success hover:text-status-success"
               >
-                {t('chat.work.doneHint.action')}
+                <ButtonFeedback state={pending ? 'pending' : null}>{t('chat.work.doneHint.action')}</ButtonFeedback>
               </Button>
             </span>
           </TooltipTrigger>
@@ -75,7 +76,7 @@ export const SessionDoneHintRow: React.FC<SessionDoneHintRowProps> = React.memo(
                 disabled={pending}
                 onClick={() => { void dismissSessionDoneHint(sessionId, directory, t); }}
                 onMouseDown={(event) => event.preventDefault()}
-                className="typography-meta shrink-0 text-muted-foreground hover:bg-transparent hover:text-foreground"
+                className="typography-meta shrink-0"
               >
                 {t('sessions.sidebar.session.work.dismissDoneHint')}
               </Button>
