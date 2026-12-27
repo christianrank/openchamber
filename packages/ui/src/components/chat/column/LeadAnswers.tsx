@@ -30,10 +30,10 @@ const SuggestionItem: React.FC<{
         <span className="shrink-0 py-0.5 typography-micro text-muted-foreground">{t(sent ? 'chat.leadDigest.accepted' : 'chat.leadDigest.declined')}</span>
       ) : (
         <div className="flex shrink-0 items-center gap-1">
-          <Button size="xs" variant={draft === true ? 'default' : 'chip'} aria-pressed={draft === true} disabled={disabled} onClick={() => onDecide(true)}>
+          <Button size="xs" variant="chip" aria-pressed={draft === true} disabled={disabled} onClick={() => onDecide(true)}>
             {t('chat.leadDigest.accept')}
           </Button>
-          <Button size="xs" variant={draft === false ? 'default' : 'chip'} aria-pressed={draft === false} disabled={disabled} onClick={() => onDecide(false)}>
+          <Button size="xs" variant="chip" aria-pressed={draft === false} disabled={disabled} onClick={() => onDecide(false)}>
             {t('chat.leadDigest.decline')}
           </Button>
         </div>

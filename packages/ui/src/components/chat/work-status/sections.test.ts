@@ -19,27 +19,30 @@ describe('section registry', () => {
 
   test('preserves chosen positions and appends missing sections once', () => {
     const order = sanitizeWorkStatusSectionOrder(['pinned', 'repository', 'pinned', 'obsolete', 'session']);
-    expect(order).toEqual(['lead', 'pinned', 'repository', 'session', 'usage', 'contextSources', 'telemetry', 'subagents', 'tasks', 'workflows', 'mcp']);
+    expect(order).toEqual(['lead', 'pinned', 'repository', 'session', 'recap', 'usage', 'contextSources', 'telemetry', 'subagents', 'tasks', 'workflows', 'mcp']);
     // Tasks, added later, goes after Subagents wherever the user put it.
     expect(sanitizeWorkStatusSectionOrder(['subagents', 'session', 'repository', 'usage', 'contextSources', 'telemetry', 'workflows', 'mcp', 'pinned']))
-      .toEqual(['lead', 'subagents', 'tasks', 'session', 'repository', 'usage', 'contextSources', 'telemetry', 'workflows', 'mcp', 'pinned']);
+      .toEqual(['lead', 'subagents', 'tasks', 'session', 'repository', 'recap', 'usage', 'contextSources', 'telemetry', 'workflows', 'mcp', 'pinned']);
     expect(sanitizeWorkStatusSectionOrder(JSON.parse(JSON.stringify(order)))).toEqual(order);
   });
 
   test('a saved old default follows Context sources up, however the later sections were appended', () => {
-    const moved = ['session', 'repository', 'usage', 'contextSources', 'telemetry', 'subagents', 'workflows', 'mcp', 'pinned'];
+    const moved = ['session', 'repository', 'recap', 'usage', 'contextSources', 'telemetry', 'subagents', 'workflows', 'mcp', 'pinned'];
     const savedDefault = ['session', 'repository', 'usage', 'telemetry', 'subagents', 'workflows', 'mcp', 'pinned', 'contextSources'];
     const withLater = (order: string[]) => ['lead', ...order.flatMap((id) => (id === 'subagents' ? ['subagents', 'tasks'] : [id]))];
     expect(sanitizeWorkStatusSectionOrder(savedDefault, false)).toEqual(withLater(moved));
     expect(sanitizeWorkStatusSectionOrder(withLater(moved), false)).toEqual(withLater(moved));
     expect(sanitizeWorkStatusSectionOrder(['session', 'repository', 'usage', 'subagents', 'mcp', 'pinned', 'contextSources', 'telemetry', 'workflows'], false))
-      .toEqual(['lead', 'session', 'repository', 'usage', 'contextSources', 'subagents', 'tasks', 'mcp', 'pinned', 'telemetry', 'workflows']);
+      .toEqual(['lead', 'session', 'repository', 'recap', 'usage', 'contextSources', 'subagents', 'tasks', 'mcp', 'pinned', 'telemetry', 'workflows']);
   });
 
   test('an arranged order keeps Context sources where it is', () => {
     const savedDefault = ['session', 'repository', 'usage', 'telemetry', 'subagents', 'workflows', 'mcp', 'pinned', 'contextSources'];
     const custom = ['repository', 'session', 'usage', 'telemetry', 'subagents', 'workflows', 'mcp', 'pinned', 'contextSources'];
-    const withLater = (order: string[]) => ['lead', ...order.flatMap((id) => (id === 'subagents' ? ['subagents', 'tasks'] : [id]))];
+    const withLater = (order: string[]) => ['lead', ...order.flatMap((id) => {
+      if (id === 'usage') return ['recap', 'usage'];
+      return id === 'subagents' ? ['subagents', 'tasks'] : [id];
+    })];
     expect(sanitizeWorkStatusSectionOrder(savedDefault)).toEqual(withLater(savedDefault));
     expect(sanitizeWorkStatusSectionOrder(custom, false)).toEqual(withLater(custom));
     expect(sanitizeWorkStatusSectionOrder([...savedDefault, 'ext:git-graph'], false)).toEqual(withLater([...savedDefault, 'ext:git-graph']));

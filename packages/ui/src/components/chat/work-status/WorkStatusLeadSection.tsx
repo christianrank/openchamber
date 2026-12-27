@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { ensureKitStyles } from '@/components/chat/lib/visualKit';
-import { Button } from '@/components/ui/button';
+import { Button, ButtonFeedback } from '@/components/ui/button';
 import { PauseClock } from '@/components/ui/pause-clock';
 import { useMinuteTickerNow } from '@/hooks/useDurationTicker';
 import { requestLeadQuestions, useLeadVisible } from '@/hooks/useLeadOverview';
@@ -68,7 +68,9 @@ const Cards: React.FC<{ answers: LeadAnswers; onOpen: () => void }> = ({ answers
         {answers.staged > 0 ? (
           <div className={cn('flex items-center justify-between gap-2', touch ? 'ps-3' : 'ps-2')} data-lead-section-unsent="">
             <span className="typography-meta text-status-warning">{t('chat.sharePage.status.draft')}</span>
-            <Button size="sm" className="shrink-0" disabled={answers.sending} onClick={answers.sendStaged}>{t('chat.leadDigest.send')}</Button>
+            <Button size="sm" className="shrink-0" disabled={answers.sending} aria-busy={answers.sending} onClick={answers.sendStaged}>
+              <ButtonFeedback state={answers.sending ? 'pending' : null}>{t('chat.leadDigest.send')}</ButtonFeedback>
+            </Button>
           </div>
         ) : null}
       </div>

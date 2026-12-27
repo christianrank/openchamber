@@ -1,7 +1,7 @@
 import React from 'react';
 import { create } from 'zustand';
 
-import { Button } from '@/components/ui/button';
+import { Button, ButtonFeedback } from '@/components/ui/button';
 import { PauseClock } from '@/components/ui/pause-clock';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { isVSCodeRuntime } from '@/lib/desktop';
@@ -29,6 +29,7 @@ import { useDigest, useLeadAnswers } from './useLeadAnswers';
 import { LeadTrackRow } from './LeadTrackRow';
 import type { LeadChild } from './leadTracks';
 import { CHAT_STRIP_BUTTON_CLASS, chatStripClass } from './chatStrip';
+import { useShownSession } from './useShownSession';
 
 const SectionTitle: React.FC<{ waiting?: boolean; children: React.ReactNode }> = ({ waiting = false, children }) => (
   <h3 className={cn('typography-micro font-medium', waiting ? 'text-status-warning' : 'text-muted-foreground')}>{children}</h3>
@@ -87,6 +88,12 @@ export function LeadDigestRow({ sessionId, directory, compact, visible = true }:
   return key && sessionId && directory
     ? <LeadEntry key={key} owner={key} sessionId={sessionId} directory={directory} compact={compact} visible={visible} activity={activity} toggle={toggle} />
     : null;
+}
+
+export function ShownLeadStrip({ directory: columnDirectory, ...props }: { directory: string | undefined; compact: boolean; visible: boolean }) {
+  const { session, early } = useShownSession();
+  const directory = early ? session.directory ?? undefined : columnDirectory;
+  return <LeadDigestRow key={session.sessionId ?? ''} {...props} sessionId={session.sessionId} directory={directory} />;
 }
 
 const stripButton = CHAT_STRIP_BUTTON_CLASS;
@@ -185,8 +192,8 @@ const Overview = ({ sessionId, directory, owner, onNavigate, state, overview, su
   );
   const sendButton = answers.staged > 0 || sending ? (
     <div className="flex shrink-0 justify-end border-t border-[var(--interactive-border)] px-4 py-2">
-      <Button size="sm" disabled={answers.staged === 0 || sending} onClick={answers.sendStaged}>
-        {t('chat.leadDigest.send')}
+      <Button size="sm" disabled={answers.staged === 0 || sending} aria-busy={sending} onClick={answers.sendStaged}>
+        <ButtonFeedback state={sending ? 'pending' : null}>{t('chat.leadDigest.send')}</ButtonFeedback>
       </Button>
     </div>
   ) : null;
