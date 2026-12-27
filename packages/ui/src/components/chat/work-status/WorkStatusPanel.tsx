@@ -7,7 +7,7 @@ import { ScrollShadow, ScrollShadowBands } from '@/components/ui/ScrollShadow';
 import { Button } from '@/components/ui/button';
 import { useUIStore } from '@/stores/useUIStore';
 import { WORK_STATUS_COLUMN_WIDTH, WORK_STATUS_PANEL_WIDTH } from './useWorkStatusVisibility';
-import { setWorkStatusColumn } from '@/components/layout/rightSlot';
+import { setWorkStatusColumn, useRightSlotStore } from '@/components/layout/rightSlot';
 import { LAYOUT_ANIMATION_EASING } from '@/lib/layoutAnimation';
 import { useLayoutAnimationOnChange } from '@/hooks/useLayoutAnimationOnChange';
 import { panelSpringDuration } from '@/lib/motion/panelSpring';
@@ -68,6 +68,9 @@ export const WorkStatusPanel: React.FC<Props> = ({ sessionId, directory, visible
     const timer = window.setTimeout(() => setContentMounted(false), panelTransitionMs);
     return () => window.clearTimeout(timer);
   }, [panelTransitionMs, visible]);
+
+  const atEdge = useRightSlotStore((state) => state.workStatusAtEdge);
+  const scrollSurface = overlay || atEdge ? undefined : 'var(--background)';
 
   const empty = contentMounted && renderedSections === 0 && !allSectionsHidden;
   const wantsColumn = !overlay && reserved && !empty;
@@ -170,7 +173,7 @@ export const WorkStatusPanel: React.FC<Props> = ({ sessionId, directory, visible
             type="button"
             aria-label={t('chat.workStatus.sections.open')}
             onClick={() => setSectionsDialogOpen(true)}
-            className={cn('absolute z-10 inline-flex h-6 items-center rounded px-1 text-muted-foreground transition-colors hover:text-foreground', overlay ? 'inset-e-3 top-3.5' : 'inset-e-4 top-[1.0625rem]')}
+            className={cn('absolute z-10 inline-flex h-6 items-center rounded px-1 text-muted-foreground transition-colors hover:text-foreground', overlay ? 'inset-e-3 top-3.5' : atEdge ? 'inset-e-2.5 top-[0.3125rem]' : 'inset-e-4 top-[1.0625rem]')}
           >
             <Icon name="list-settings" className="size-[0.8125rem]" />
           </button>
@@ -184,8 +187,8 @@ export const WorkStatusPanel: React.FC<Props> = ({ sessionId, directory, visible
         ref={restore}
         onScroll={handleScroll}
         size={24}
-        surface={overlay ? undefined : 'var(--background)'}
-        className={cn('oc-hide-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-hidden [&>section:first-child>:first-child]:pe-7', overlay ? 'p-2' : 'p-3')}
+        surface={scrollSurface}
+        className={cn('oc-hide-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-hidden [&>section:first-child>:first-child]:pe-7', overlay ? 'p-2' : atEdge ? 'mb-2 ps-0.5 pe-1.5' : 'p-3')}
       >
         <WorkStatusSectionList
           sessionId={sessionId}
@@ -195,7 +198,7 @@ export const WorkStatusPanel: React.FC<Props> = ({ sessionId, directory, visible
           visible={visible}
         />
       </ScrollShadow>
-      {overlay ? null : <ScrollShadowBands surface="var(--background)" size={24} />}
+      {scrollSurface ? <ScrollShadowBands surface={scrollSurface} size={24} /> : null}
       </WorkStatusPresenceProvider>
       ) : null}
 

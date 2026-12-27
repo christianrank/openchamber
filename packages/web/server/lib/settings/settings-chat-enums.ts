@@ -6,6 +6,7 @@ const chatEnumSettingsSchema = z.object({
   documentAttachBehavior: z.string().trim().pipe(z.enum(['ask', 'save', 'convert'])).catch(undefined),
   imageExportTarget: z.string().trim().pipe(z.enum(['file', 'clipboard', 'both'])).catch(undefined),
   fileEditorKeymap: z.string().trim().pipe(z.enum(['default', 'vim'])).catch(undefined),
+  workStatusPanelSide: z.string().trim().pipe(z.enum(['beside-panel', 'edge'])).catch(undefined),
 });
 
 export type ChatEnumSettings = Partial<z.infer<typeof chatEnumSettingsSchema>>;
@@ -17,5 +18,6 @@ export const sanitizeChatEnumSettings = (candidate: SettingsDocument): ChatEnumS
   if (parsed.documentAttachBehavior !== undefined) result.documentAttachBehavior = parsed.documentAttachBehavior;
   if (parsed.imageExportTarget !== undefined) result.imageExportTarget = parsed.imageExportTarget;
   if (parsed.fileEditorKeymap !== undefined) result.fileEditorKeymap = parsed.fileEditorKeymap;
+  if (parsed.workStatusPanelSide !== undefined) result.workStatusPanelSide = parsed.workStatusPanelSide;
   return result;
 };

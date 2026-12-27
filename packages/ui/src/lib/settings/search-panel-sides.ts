@@ -24,6 +24,14 @@ export const PANEL_SIDES_SEARCH_ITEMS: readonly SettingsSearchItem[] = [
     isAvailable: (ctx) => !ctx.isMobile && !ctx.isVSCode,
   },
   {
+    id: 'appearance.work-status-side',
+    page: 'general',
+    titleKey: 'settings.openchamber.visual.field.workStatusPanelSide',
+    descriptionKey: 'settings.openchamber.visual.field.workStatusPanelSideInfo',
+    keywords: ['work status', 'status', 'column', 'panel', 'edge', 'right', 'position', 'side'],
+    isAvailable: (ctx) => !ctx.isMobile && !ctx.isVSCode,
+  },
+  {
     id: 'appearance.sidebar-edge-peek',
     page: 'general',
     titleKey: 'settings.openchamber.visual.field.sidebarEdgePeek',
