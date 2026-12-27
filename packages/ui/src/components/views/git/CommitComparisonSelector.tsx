@@ -88,7 +88,7 @@ export function CommitComparisonSelector({ commits, selectedHash, loading, error
           <CommandEmpty>{t('commitComparison.noCommits')}</CommandEmpty>
           <CommandGroup>
             {listed.map((commit) => (
-              <CommandItem key={commit.hash} ref={rangeWith && commit.hash === selectedHash ? selectedItem : undefined} value={commit.hash} className={cn(mobile && 'min-h-11', rangeHashes?.has(commit.hash) && 'bg-interactive-selection/40')} onSelect={() => { onSelect(commit); changeOpen(false); }}>
+              <CommandItem key={commit.hash} ref={rangeWith && commit.hash === selectedHash ? selectedItem : undefined} value={commit.hash} className={cn(mobile && 'min-h-11', rangeWith && 'data-[selected=true]:bg-interactive-selection data-[selected=true]:text-interactive-selection-foreground', rangeHashes?.has(commit.hash) && 'bg-interactive-selection/40')} onSelect={() => { onSelect(commit); changeOpen(false); }}>
                 <div className="min-w-0 flex-1">
                   <div dir="auto" className="oc-ui-start-align truncate typography-ui-label font-semibold" title={commit.message}>{commit.message}</div>
                   <div className="flex min-w-0 gap-1 typography-meta text-muted-foreground">
