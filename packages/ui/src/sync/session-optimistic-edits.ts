@@ -5,6 +5,7 @@ import { withSessionMetadata } from "@/lib/opencode/projection"
 import { captureRuntimeInstance } from "@/lib/runtime-switch"
 import { useGlobalSessionsStore } from "@/stores/useGlobalSessionsStore"
 import type { SessionMetadataUpdateResult } from "./session-archive-batch"
+import { mirrorSessionIntoLiveStores } from "./live-session-writes"
 import { buildMetadataMergePatch } from "./session-metadata-helpers"
 import { mapWithConcurrency } from "@/lib/concurrency"
 
@@ -40,15 +41,11 @@ function createFieldEdits<T>(lens: FieldLens<T>) {
     const current = readRecord(sessionId)
     if (!current) return null
     if (lens.read(current) !== entry.shown) return current
-    if (entry.confirmed) {
-      if (lens.read(current) === entry.confirmed.value) return current
-      const confirmed = lens.write(current, entry.confirmed.value)
-      useGlobalSessionsStore.getState().upsertSession(confirmed)
-      return confirmed
-    }
-    const restored = lens.write(current, entry.base)
-    useGlobalSessionsStore.getState().upsertSession(restored)
-    return restored
+    if (entry.confirmed && lens.read(current) === entry.confirmed.value) return current
+    const settled = lens.write(current, entry.confirmed ? entry.confirmed.value : entry.base)
+    useGlobalSessionsStore.getState().upsertSession(settled)
+    mirrorSessionIntoLiveStores(settled, settled.directory)
+    return settled
   }
 
   return (held: Session, next: T): FieldEdit<T> => {
